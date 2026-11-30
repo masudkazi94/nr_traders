@@ -1,0 +1,10 @@
+:root {
+  --green:#2a7; --green-dark:#1e8f5f; --red:#e11;
+  --text:#1a1a1a; --muted:#666; --border:#ddd;
+  --bg:#f7f8fa; --card-bg:#fff; --radius:10px;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:-apple-system,system-ui,"Segoe UI",sans-serif;
+       background:var(--bg); color:var(--text); line-height:1.5; }
+a { color:var(--green); text-decoration:none; }
+a:hover { text-decoration:underline; }

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NR Traders</title>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/customer.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">NR <span>Traders</span></div>
+  <div class="header-actions">
+    <span id="authSlot"></span>
+    <button class="cart-btn" onclick="location.href='/cart.html'">
+      🛒 Cart <span class="cart-badge hidden" id="cartBadge">0</span>
+    </button>
+  </div>
+</header>
+
+<div class="hero" id="hero">
+  <div class="slide active">
+    <img src="/images/store-front.jpg" onerror="this.style.display='none'; this.parentElement.style.background='linear-gradient(135deg,#2a7,#1e8f5f)'" alt="">
+    <div class="slide-content"><h1>Welcome to NR Traders</h1>
+      <p>Fresh groceries for your home, delivered with care for over 40 years.</p></div>
+  </div>
+  <div class="slide">
+    <img src="/images/store-history.jpg" onerror="this.style.display='none'; this.parentElement.style.background='linear-gradient(135deg,#d97706,#b45309)'" alt="">
+    <div class="slide-content"><h1>Our Story</h1>
+      <p>From a small shop in 1988 to your neighbourhood's trusted store — four generations of service.</p></div>
+  </div>
+  <div class="slide">
+    <img src="/images/store-quality.jpg" onerror="this.style.display='none'; this.parentElement.style.background='linear-gradient(135deg,#4f46e5,#3730a3)'" alt="">
+    <div class="slide-content"><h1>Fresh. Fast. Reliable.</h1>
+      <p>Order online, get doorstep delivery within hours. Cash on delivery & UPI accepted.</p></div>
+  </div>
+  <div class="dots" id="dots"></div>
+</div>
+
+<h1 class="section-title">Today's Essentials</h1>
+<p class="section-sub">Handpicked products, delivered fresh</p>
+
+<div class="products" id="products">
+  <div class="product-card">
+    <img src="/images/products/ashirvad.jpg" alt="Aashirvaad Atta" style="width:100%;height:160px;object-fit:contain;">
+    <h3>Aashirvaad Atta</h3>
+    <p class="price">₹240.00 / 5 kg</p>
+    <button class="btn-add" onclick="showToast('Added to cart','success')">Add to Cart</button>
+  </div>
+  <div class="product-card">
+    <img src="/images/products/dal.jpg" alt="Chana Dal" style="width:100%;height:160px;object-fit:contain;">
+    <h3>Organic Chana Dal</h3>
+    <p class="price">₹110.00 / kg</p>
+    <button class="btn-add" onclick="showToast('Added to cart','success')">Add to Cart</button>
+  </div>
+  <div class="product-card">
+    <img src="/images/products/mixed.jpg" alt="Mixed Dal" style="width:100%;height:160px;object-fit:contain;">
+    <h3>Mixed Dal</h3>
+    <p class="price">₹125.00 / kg</p>
+    <button class="btn-add" onclick="showToast('Added to cart','success')">Add to Cart</button>
+  </div>
+  <div class="product-card">
+    <img src="/images/products/orginal.jpg" alt="Original Pack" style="width:100%;height:160px;object-fit:contain;">
+    <h3>Original Masala Pack</h3>
+    <p class="price">₹60.00 / pack</p>
+    <button class="btn-add" onclick="showToast('Added to cart','success')">Add to Cart</button>
+  </div>
+  <div class="product-card">
+    <img src="/images/products/pink.jpg" alt="Green Moong Dal" style="width:100%;height:160px;object-fit:contain;">
+    <h3>Pink Delight Moong Dal</h3>
+    <p class="price">₹130.00 / kg</p>
+    <button class="btn-add" onclick="showToast('Added to cart','success')">Add to Cart</button>
+  </div>
+  <div class="product-card">
+    <img src="/images/products/queen.jpg" alt="Queen Basmati Rice" style="width:100%;height:160px;object-fit:contain;">
+    <h3>Queen Basmati Rice</h3>
+    <p class="price">₹95.00 / kg</p>
+    <button class="btn-add" onclick="showToast('Added to cart','success')">Add to Cart</button>
+  </div>
+  <div class="product-card">
+    <img src="/images/products/rice.jpg" alt="Oscar Basmati Rice" style="width:100%;height:160px;object-fit:contain;">
+    <h3>Oscar Basmati Rice</h3>
+    <p class="price">₹115.00 / kg</p>
+    <button class="btn-add" onclick="showToast('Added to cart','success')">Add to Cart</button>
+  </div>
+  <div class="product-card">
+    <img src="/images/products/sakhi.jpg" alt="Sakhi Pack" style="width:100%;height:160px;object-fit:contain;">
+    <h3>Sakhi Combo Pack</h3>
+    <p class="price">₹85.00 / pack</p>
+    <button class="btn-add" onclick="showToast('Added to cart','success')">Add to Cart</button>
+  </div>
+  <div class="product-card">
+    <img src="/images/products/wheat.jpg" alt="Whole Wheat Flour" style="width:100%;height:160px;object-fit:contain;">
+    <h3>Whole Wheat Flour</h3>
+    <p class="price">₹55.00 / kg</p>
+    <button class="btn-add" onclick="showToast('Added to cart','success')">Add to Cart</button>
+  </div>
+</div>
+
+<footer>© 2024 NR Traders</footer>
+<div class="toast" id="toast"></div>
+
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/cart.js"></script>
+<script src="/js/customer.js"></script>
+</body>
+</html>

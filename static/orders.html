@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Orders — Sharma Kirana</title>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/cart.css">
+<style>
+  .order-card { background:#fff; border-radius:10px; padding:16px; margin-bottom:14px;
+    box-shadow:0 1px 4px rgba(0,0,0,.05); }
+  .order-head { display:flex; justify-content:space-between; align-items:center;
+    border-bottom:1px solid #eee; padding-bottom:10px; margin-bottom:10px; }
+  .order-head h3 { font-size:16px; }
+  .status { padding:3px 10px; border-radius:12px; font-size:12px; font-weight:700; }
+  .status.pending    { background:#fef3c7; color:#92400e; }
+  .status.dispatched { background:#d1fae5; color:#065f46; }
+  .status.cancelled  { background:#fee2e2; color:#991b1b; }
+  .order-body { font-size:14px; color:var(--muted); margin-bottom:12px; }
+  .order-body .item-line { padding:3px 0; }
+  .order-actions { display:flex; gap:8px; }
+  .order-actions button { padding:7px 14px; border-radius:6px; border:0;
+    cursor:pointer; font-size:13px; font-weight:600; }
+  .btn-danger { background:#fee2e2; color:#991b1b; }
+  .btn-danger:hover { background:#fecaca; }
+  .btn-edit { background:#e0e7ff; color:#3730a3; }
+  .btn-edit:hover { background:#c7d2fe; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Sharma <span>Kirana</span></div>
+  <div class="header-actions">
+    <span id="authSlot"></span>
+    <button class="cart-btn" onclick="location.href='/cart.html'">
+      🛒 Cart <span class="cart-badge hidden" id="cartBadge">0</span>
+    </button>
+  </div>
+</header>
+
+<div class="container">
+  <h1>📦 My Orders</h1>
+  <div id="ordersList">Loading…</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/ui.js"></script>
+<script src="/js/cart.js"></script>
+<script src="/js/orders.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — NR Traders</title>
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin">
+
+<div class="admin-layout">
+  <aside class="sidebar">
+    <div class="brand">NR  <span>Traders</span></div>
+    <nav>
+      <a href="/admin.html" class="active">📊 <span>Dashboard</span></a>
+      <a href="#" onclick="alert('Coming in B5')">🏷 <span>Products</span></a>
+      <a href="#" onclick="alert('Coming in B6')">👥 <span>Staff</span></a>
+      <a href="#" onclick="alert('Coming in B7')">⚙️ <span>Settings</span></a>
+    </nav>
+    <div class="user-box">
+      <div class="name" id="userName">—</div>
+      <div class="role" id="userRole">owner</div>
+      <button onclick="logout()">Logout</button>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <div class="topbar">
+      <h1>Dashboard</h1>
+      <div class="live-label">
+        <span class="live-dot" id="liveDot"></span>
+        <span id="liveLabel">Connecting…</span>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Total Orders</div>
+          <div class="value" id="statTotal">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Pending</div>
+          <div class="value" id="statPending">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Revenue Today</div>
+          <div class="value" id="statToday">—</div>
+          <div class="sub" id="statPendingRev"></div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Total Revenue</div>
+          <div class="value" id="statTotalRev">—</div>
+        </div>
+      </div>
+
+      <div class="orders-card">
+        <div class="card-head">
+          <h2>All Orders</h2>
+          <span class="count" id="orderCount">—</span>
+        </div>
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Order</th><th>Customer</th><th>Items</th>
+              <th>Total</th><th>Status</th><th>Date</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody">
+            <tr class="empty-row"><td colspan="7">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/js/admin-api.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

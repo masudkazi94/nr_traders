@@ -10,16 +10,17 @@
 </head>
 <body>
 
-<header>
-  <div class="logo">NR <span>Traders</span></div>
-  <div class="header-actions">
-    <span id="authSlot"></span>
-    <a class="back-link" href="/">← Continue Shopping</a>
+<header class="header">
+  <a href="/" class="logo">NR <span>Traders</span></a>
+  <div class="header-right">
+    <span id="headerUser">Hi, Meher</span>
+    <button id="logoutBtn" class="logout-btn" onclick="logout()">Logout</button>
+    <a href="/" class="back-link">← Continue Shopping</a>
   </div>
 </header>
 
 <div class="container">
-  <h1>🛒 Your Cart</h1>
+  <h1>🛒 My Cart</h1>
   <div id="cartContainer">Loading…</div>
 </div>
 

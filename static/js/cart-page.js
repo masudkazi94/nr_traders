@@ -1,3 +1,8 @@
+const EMOJI = {
+  Rice:"🍚", Wheat:"🌾", Sugar:"🧂", Dal:"🫘", Milk:"🥛",
+  Oil:"🛢️", Salt:"🧂", Tea:"🍵", Biscuits:"🍪", Soap:"🧼",
+};
+
 if (!guardCustomerPage()) {
   // redirected to login
 } else {
@@ -5,10 +10,7 @@ if (!guardCustomerPage()) {
   render();
 }
 
-const EMOJI = {
-  Rice:"🍚", Wheat:"🌾", Sugar:"🧂", Dal:"🫘", Milk:"🥛",
-  Oil:"🛢️", Salt:"🧂", Tea:"🍵", Biscuits:"🍪", Soap:"🧼",
-};
+
 function emojiFor(name) {
   for (const k in EMOJI) if (name.includes(k)) return EMOJI[k];
   return "🛒";
@@ -18,6 +20,14 @@ function render() {
   const cart = getCart();
   const items = Object.entries(cart);
   const container = document.getElementById("cartContainer");
+  const user = getUser() || {};
+
+  // Pre-fill saved delivery details from localStorage (or storefront location)
+  const savedName = localStorage.getItem("kirana_receiver_name") || user.name || "";
+  const savedPhone = localStorage.getItem("kirana_receiver_phone") || user.phone || "";
+  const savedAddress = localStorage.getItem("kirana_delivery_address") || localStorage.getItem("kirana_location") || "";
+  const savedPayment = localStorage.getItem("kirana_payment_method") || "COD";
+  const savedNote = localStorage.getItem("kirana_order_note") || "";
 
   if (items.length === 0) {
     container.innerHTML = `<div class="empty">
@@ -50,7 +60,55 @@ function render() {
 
   container.innerHTML = `
     ${rows}
+
+    <div class="cart-card">
+      <h2 class="card-title">Delivery Address &amp; Contact</h2>
+      <div class="form-row">
+        <div class="field">
+          <label for="receiverName">Receiver Name</label>
+          <input type="text" id="receiverName" placeholder="Full name" value="${escapeHtml(savedName)}">
+        </div>
+        <div class="field">
+          <label for="receiverPhone">Contact Number</label>
+          <input type="tel" id="receiverPhone" placeholder="10-digit mobile" value="${escapeHtml(savedPhone)}">
+        </div>
+      </div>
+      <div class="field">
+        <label for="deliveryAddress">House / Flat, Landmark &amp; Area</label>
+        <textarea id="deliveryAddress" rows="2" placeholder="e.g., Flat 204, Sai Krupa Apt, Near Hanuman Mandir, Station Road">${escapeHtml(savedAddress)}</textarea>
+      </div>
+    </div>
+
+    <div class="cart-card">
+      <h2 class="card-title">Payment &amp; Delivery Instructions</h2>
+      <div class="payment-options">
+        <label class="pay-option">
+          <input type="radio" name="paymentMethod" value="COD" ${savedPayment === "COD" ? "checked" : ""}>
+          <div>
+            <strong>Cash on Delivery</strong>
+            <small>Pay cash when order arrives</small>
+          </div>
+        </label>
+        <label class="pay-option">
+          <input type="radio" name="paymentMethod" value="UPI" ${savedPayment === "UPI" ? "checked" : ""}>
+          <div>
+            <strong>UPI on Delivery</strong>
+            <small>Scan store QR at doorstep</small>
+          </div>
+        </label>
+      </div>
+
+      <div class="note-chips">
+        <button type="button" onclick="setOrderNote('Call on arrival')">Call on arrival</button>
+        <button type="button" onclick="setOrderNote('Leave at gate')">Leave at gate</button>
+        <button type="button" onclick="setOrderNote('Do not ring bell')">Do not ring bell</button>
+        <button type="button" onclick="setOrderNote('Deliver after 6 PM')">Deliver after 6 PM</button>
+      </div>
+      <input type="text" id="orderNote" placeholder="Add delivery note (optional)" value="${escapeHtml(savedNote)}">
+    </div>
+
     <div class="summary">
+      <h2 class="bill-title">Bill details</h2>
       <div class="line"><span>Items</span><span>${items.length}</span></div>
       <div class="line"><span>Subtotal</span><span>${money(subtotal)}</span></div>
       <div class="line"><span>Delivery</span><span>Free</span></div>
@@ -59,7 +117,29 @@ function render() {
     </div>`;
 }
 
+function setOrderNote(text) {
+  const input = document.getElementById("orderNote");
+  if (input) input.value = text;
+}
+
+function saveDeliveryPrefs() {
+  const name = document.getElementById("receiverName")?.value.trim() || "";
+  const phone = document.getElementById("receiverPhone")?.value.trim() || "";
+  const address = document.getElementById("deliveryAddress")?.value.trim() || "";
+  const payment = document.querySelector('input[name="paymentMethod"]:checked')?.value || "COD";
+  const note = document.getElementById("orderNote")?.value.trim() || "";
+
+  localStorage.setItem("kirana_receiver_name", name);
+  localStorage.setItem("kirana_receiver_phone", phone);
+  localStorage.setItem("kirana_delivery_address", address);
+  localStorage.setItem("kirana_payment_method", payment);
+  localStorage.setItem("kirana_order_note", note);
+
+  return { name, phone, address, payment, note };
+}
+
 function changeQty(pid, delta) {
+  saveDeliveryPrefs();
   const cart = getCart();
   if (!cart[pid]) return;
   const newQty = parseFloat(cart[pid].qty) + delta;
@@ -70,6 +150,7 @@ function changeQty(pid, delta) {
 }
 
 function setQty(pid, value) {
+  saveDeliveryPrefs();
   const cart = getCart();
   if (!cart[pid]) return;
   const v = parseFloat(value);
@@ -80,6 +161,7 @@ function setQty(pid, value) {
 }
 
 function removeItem(pid) {
+  saveDeliveryPrefs();
   const cart = getCart();
   delete cart[pid];
   saveCart(cart);
@@ -94,18 +176,30 @@ function openCheckout() {
     setTimeout(() => location.href = "/login.html", 800);
     return;
   }
+
+  const { name, phone, address, payment, note } = saveDeliveryPrefs();
+
+  if (!name || !phone || !address) {
+    showToast("Please enter receiver name, phone, and delivery address", "error");
+    return;
+  }
+
   const cart = getCart();
   const items = Object.values(cart);
   const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const paymentLabel = payment === "UPI" ? "UPI on Delivery (QR)" : "Cash on Delivery";
+
   document.getElementById("checkoutSummary").innerHTML =
-    `Ordering as <strong>${escapeHtml(user.name)}</strong> (${escapeHtml(user.phone)})<br>` +
-    `${items.length} item(s) · Total: <strong>${money(total)}</strong><br>` +
-    `<span style="font-size:12px">Payment: Cash on Delivery</span>`;
+    `Delivering to <strong>${escapeHtml(name)}</strong> (${escapeHtml(phone)})<br>` +
+    `<strong>Address:</strong> ${escapeHtml(address)}<br>` +
+    `<strong>Items:</strong> ${items.length} · <strong>Total:</strong> ${money(total)}<br>` +
+    `<strong>Payment:</strong> ${paymentLabel}` +
+    (note ? `<br><strong>Note:</strong> ${escapeHtml(note)}` : "");
+
   openModal("checkoutModal");
 }
 
 async function confirmOrder() {
-  const user = getUser();
   const cart = getCart();
   const items = Object.entries(cart).map(([pid, item]) => ({
     product_id: parseInt(pid),
@@ -113,14 +207,20 @@ async function confirmOrder() {
   }));
   if (!items.length) { showToast("Cart empty", "error"); return; }
 
+  const { name, phone, address, payment, note } = saveDeliveryPrefs();
+
   const btn = document.querySelector(".btn-confirm");
   btn.disabled = true;
   try {
     await api.placeOrder({
-      customer_phone: user.phone,
-      customer_name: user.name,
+      customer_phone: phone,
+      customer_name: name,
+      delivery_address: address,
+      payment_method: payment,
+      order_note: note || null,
       items,
     });
+    localStorage.removeItem("kirana_order_note");
     clearCart();
     closeModal("checkoutModal");
     showToast("Order placed successfully!", "success");

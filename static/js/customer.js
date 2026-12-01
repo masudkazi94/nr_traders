@@ -191,7 +191,7 @@ function showSlide(index) {
 }
 function restartSlider() {
   clearInterval(slideTimer);
-  slideTimer = setInterval(() => showSlide(slideIndex + 1), 2000);
+  slideTimer = setInterval(() => showSlide(slideIndex + 1), 2500);
 }
 document.getElementById("slidePrev")?.addEventListener("click", () => { showSlide(slideIndex - 1); restartSlider(); });
 document.getElementById("slideNext")?.addEventListener("click", () => { showSlide(slideIndex + 1); restartSlider(); });

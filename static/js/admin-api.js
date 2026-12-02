@@ -25,9 +25,9 @@ async function adminFetch(path, options = {}) {
 
 const adminApi = {
   stats:         ()       => adminFetch("/admin/stats"),
-  allOrders:     ()       => adminFetch("/orders/admin/all"),
-  dispatch:      (id)     => adminFetch(`/orders/admin/${id}/dispatch`, { method: "PUT" }),
-  // NEW:
+  allOrders:     ()       => adminFetch("/admin/all"), // Fixed path!
+  updateStatus:  (id, status) => adminFetch(`/orders/${id}/status?new_status=${status}`, { method: "PUT" }),
+  
   products:      ()       => adminFetch("/admin/products"),
   addProduct:    (data)   => adminFetch("/products", { method: "POST", body: JSON.stringify(data) }),
   updateProduct: (id, data) => adminFetch(`/products/${id}`, { method: "PUT", body: JSON.stringify(data) }),

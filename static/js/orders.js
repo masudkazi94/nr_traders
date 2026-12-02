@@ -1,94 +1,92 @@
 if (!guardCustomerPage()) {
   // redirected
 } else {
-  renderHeaderAuth();
-  updateCartBadge();
+  // 1. Render Header (only if authSlot exists on this page)
+  if (document.getElementById("authSlot")) {
+    renderHeaderAuth();
+  }
+  
+  // 2. Load Orders
   loadOrders();
 }
 
 async function loadOrders() {
   const container = document.getElementById("ordersList");
+  container.innerHTML = `<div style="text-align:center; padding: 40px;">Loading your orders...</div>`;
+  
   try {
+    // The API call to fetch orders
     const orders = await api.myOrders();
-    if (!orders.length) {
-      container.innerHTML = `<div class="empty">
-        No orders yet.<br><br><a href="/">← Start shopping</a>
+    
+    if (!orders || orders.length === 0) {
+      container.innerHTML = `<div style="text-align:center; padding: 60px; background: white; border-radius: 8px;">
+        <h3>No orders found.</h3>
+        <p style="color: #6b7280; margin-top: 10px;">Looks like you haven't ordered anything yet.</p>
+        <a href="/" style="display: inline-block; margin-top: 20px; padding: 10px 20px; background: #10b981; color: white; text-decoration: none; border-radius: 5px;">Start Shopping</a>
       </div>`;
       return;
     }
+
     container.innerHTML = orders.map(o => {
-      const items = o.items.map(i =>
-        `<div class="item-line">${escapeHtml(i.product_name)} × ${i.quantity} — ${money(i.line_total)}</div>`
-      ).join("");
-      const canCancel = o.status === "pending";
-      const canEdit = o.status === "pending";
+      // Determine badge color
+      let badgeColor = "#fef3c7"; // pending
+      let badgeText = "#92400e";
+      if (o.status === "delivered") { badgeColor = "#d1fae5"; badgeText = "#065f46"; }
+      if (o.status === "cancelled") { badgeColor = "#fee2e2"; badgeText = "#991b1b"; }
+      if (["confirmed", "packed", "dispatched"].includes(o.status)) { badgeColor = "#e0e7ff"; badgeText = "#3730a3"; }
+
+      const items = o.items.map(i => `<li>${i.quantity} x ${i.product_name}</li>`).join("");
+      const date = new Date(o.created_at).toLocaleDateString();
+
       return `
-        <div class="order-card">
-          <div class="order-head">
-            <h3>Order #${o.id}</h3>
-            <span class="status ${o.status}">${o.status}</span>
-          </div>
-          <div class="order-body">
-            ${items}
-            <div style="margin-top:8px;font-weight:700;color:var(--text)">
-              Total: ${money(o.total_amount)}
+        <div style="background: white; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #e5e7eb; padding-bottom: 15px; margin-bottom: 15px;">
+            <div>
+              <strong style="font-size: 16px;">Order #${o.id}</strong>
+              <div style="color: #6b7280; font-size: 13px; margin-top: 4px;">${date}</div>
             </div>
-            <div style="font-size:12px;margin-top:4px">
-              Placed: ${new Date(o.created_at).toLocaleString()}
+            <div>
+              <span style="background: ${badgeColor}; color: ${badgeText}; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; text-transform: uppercase;">
+                ${o.status}
+              </span>
             </div>
           </div>
-          <div class="order-actions">
-            ${canEdit ? `<button class="btn-edit" onclick="editOrder(${o.id})">Edit</button>` : ""}
-            ${canCancel ? `<button class="btn-danger" onclick="cancelOrder(${o.id})">Cancel</button>` : ""}
+          
+          <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+              <div style="font-size: 14px; font-weight: 600; margin-bottom: 8px;">Items:</div>
+              <ul style="list-style: none; padding: 0; margin: 0; font-size: 14px; color: #4b5563;">
+                ${items}
+              </ul>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 14px; color: #6b7280;">Total Paid</div>
+              <div style="font-size: 20px; font-weight: 800; color: #10b981;">₹${o.total_amount}</div>
+            </div>
           </div>
-        </div>`;
+          
+          ${o.status === "pending" ? `
+            <div style="margin-top: 15px; text-align: right;">
+              <button onclick="cancelOrder(${o.id})" style="background: #fee2e2; color: #991b1b; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: 600;">Cancel Order</button>
+            </div>
+          ` : ""}
+        </div>
+      `;
     }).join("");
+    
   } catch (e) {
-    container.innerHTML = `<p style="color:#c00;text-align:center">
-      Failed to load orders: ${escapeHtml(e.message)}</p>`;
+    console.error("Orders page error:", e);
+    container.innerHTML = `<div style="text-align:center; padding: 40px; color: red;">Failed to load orders. Please refresh.</div>`;
   }
 }
 
 async function cancelOrder(id) {
-  if (!confirm("Cancel this order? Stock will be restored.")) return;
+  if (!confirm("Are you sure you want to cancel this order?")) return;
   try {
     await api.cancelOrder(id);
-    showToast("Order cancelled", "success");
+    alert("Order cancelled successfully.");
     loadOrders();
   } catch (e) {
-    showToast(e.message, "error");
-  }
-}
-
-async function editOrder(id) {
-  // Simple edit: re-fetch the order, let user change quantities via prompts
-  // (A proper modal is a future enhancement)
-  try {
-    const order = await api.getOrder(id);
-    const cart = {};
-    for (const item of order.items) {
-      const newQty = prompt(
-        `Quantity for ${item.product_name} (current: ${item.quantity}):`,
-        item.quantity
-      );
-      if (newQty === null) return; // cancelled
-      const q = parseFloat(newQty);
-      if (!q || q <= 0) { showToast("Invalid quantity", "error"); return; }
-      cart[String(item.product_id)] = {
-        name: item.product_name,
-        price: item.price,
-        unit: "unit",
-        qty: q,
-      };
-    }
-    const items = Object.entries(cart).map(([pid, it]) => ({
-      product_id: parseInt(pid),
-      quantity: it.qty,
-    }));
-    await api.updateOrder(id, { items });
-    showToast("Order updated", "success");
-    loadOrders();
-  } catch (e) {
-    showToast(e.message, "error");
+    alert("Failed to cancel: " + e.message);
   }
 }

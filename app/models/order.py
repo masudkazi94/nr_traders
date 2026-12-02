@@ -10,7 +10,8 @@ class Order(Base):
     id = Column(Integer, primary_key=True)
     customer_phone = Column(String, nullable=False)
     customer_name = Column(String, nullable=False)
-    status = Column(String, default="pending")  # pending / dispatched / cancelled
+    delivery_address = Column(String, nullable=True) # <-- ADD THIS LINE
+    status = Column(String, default="pending")
     total_amount = Column(Numeric(10, 2), default=0)
     created_at = Column(DateTime, server_default=func.now())
     items = relationship("OrderItem", back_populates="order", lazy="selectin")

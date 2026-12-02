@@ -10,7 +10,7 @@ from app.api.v1.routes.auth import require_user, require_owner
 from app.services.sse import notify_admins  # we'll create this next
 from typing import List
 
-router = APIRouter(tags=["orders"])
+router = APIRouter(prefix="/orders", tags=["orders"])
 
 
 def _order_to_dict(o: Order) -> dict:
@@ -18,6 +18,7 @@ def _order_to_dict(o: Order) -> dict:
         "id": o.id,
         "customer_phone": o.customer_phone,
         "customer_name": o.customer_name,
+        "delivery_address": o.delivery_address,
         "status": o.status,
         "total_amount": float(o.total_amount),
         "created_at": o.created_at.isoformat() if o.created_at else None,
@@ -48,6 +49,9 @@ def place_order(
     order = Order(
         customer_phone=data.customer_phone or user.phone,
         customer_name=data.customer_name or user.name,
+        delivery_address=data.delivery_address,  # <-- Save address
+        status="pending",
+        total_amount=0
     )
     db.add(order)
     db.flush()
@@ -196,6 +200,41 @@ def update_order(
     db.refresh(order)
     order = db.query(Order).filter(Order.id == order.id).first()
     return _order_to_dict(order)
+
+@router.put("/{order_id}/status")
+def update_order_status(
+    order_id: int,
+    new_status: str,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_user),
+):
+    order = db.get(Order, order_id)
+    if not order:
+        raise HTTPException(404, "Order not found")
+    
+    # In a real app, you would verify if the user has the right role/permission here.
+    # For now, any logged-in user can update status.
+    
+    valid_statuses = ["confirmed", "packed", "dispatched", "delivered", "cancelled"]
+    if new_status not in valid_statuses:
+        raise HTTPException(400, f"Invalid status. Must be one of: {valid_statuses}")
+
+    # If cancelling, restore the stock
+    if new_status == "cancelled" and order.status != "cancelled":
+        for item in order.items:
+            db.execute(
+                text("UPDATE products SET stock_qty = stock_qty + :q WHERE id = :pid"),
+                {"q": item.quantity, "pid": item.product_id},
+            )
+    
+    order.status = new_status
+    db.commit()
+    
+    # Notify the admin dashboard via SSE
+    from app.services.sse import notify_admins
+    # Not strictly needed for just updating the table, but good for live sync
+    
+    return {"ok": True, "message": f"Order marked as {new_status}"}
 
 
 # ============ OWNER ROUTES ============

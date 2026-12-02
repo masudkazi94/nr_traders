@@ -3,83 +3,123 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin — NR Traders</title>
-<link rel="stylesheet" href="/css/base.css">
-<link rel="stylesheet" href="/css/components.css">
+<title>Admin Dashboard — N.R. Patil</title>
 <link rel="stylesheet" href="/css/admin.css">
 </head>
-<body class="admin">
+<body>
 
 <div class="admin-layout">
+  <!-- SIDEBAR -->
   <aside class="sidebar">
-    <div class="brand">NR  <span>Traders</span></div>
-    <nav>
-      <a href="/admin.html" class="active">📊 <span>Dashboard</span></a>
-      <a href="#" onclick="alert('Coming in B5')">🏷 <span>Products</span></a>
-      <a href="#" onclick="alert('Coming in B6')">👥 <span>Staff</span></a>
-      <a href="#" onclick="alert('Coming in B7')">⚙️ <span>Settings</span></a>
+    <div class="brand">N.R. Patil <span>Admin</span></div>
+    <nav id="sideNav">
+      <a href="#" class="active" onclick="switchTab('orders')">📦 Orders</a>
+      <a href="#" onclick="switchTab('products')">🏷️ Products</a>
+      <!-- The items below will only be shown if the user is an Owner -->
+      <a href="#" id="navStaff" class="owner-only hidden" onclick="switchTab('staff')">👥 Staff</a>
+      <a href="#" id="navDashboard" class="owner-only hidden" onclick="switchTab('dashboard')">📊 Dashboard</a>
     </nav>
     <div class="user-box">
-      <div class="name" id="userName">—</div>
-      <div class="role" id="userRole">owner</div>
+      <div><strong id="userName">Loading...</strong></div>
+      <div style="font-size:12px; color:#ccc;" id="userRole"></div>
       <button onclick="logout()">Logout</button>
     </div>
   </aside>
 
-  <div class="main-area">
-    <div class="topbar">
-      <h1>Dashboard</h1>
-      <div class="live-label">
-        <span class="live-dot" id="liveDot"></span>
-        <span id="liveLabel">Connecting…</span>
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    
+    <!-- TAB: ORDERS -->
+    <section id="tab-orders" class="tab-section">
+      <div class="header-row">
+        <h1>Orders</h1>
+        <div class="role-badge" id="orderRoleIndicator">Viewing as Specialist</div>
       </div>
-    </div>
-
-    <div class="content">
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="label">Total Orders</div>
-          <div class="value" id="statTotal">—</div>
-        </div>
-        <div class="stat-card">
-          <div class="label">Pending</div>
-          <div class="value" id="statPending">—</div>
-        </div>
-        <div class="stat-card">
-          <div class="label">Revenue Today</div>
-          <div class="value" id="statToday">—</div>
-          <div class="sub" id="statPendingRev"></div>
-        </div>
-        <div class="stat-card">
-          <div class="label">Total Revenue</div>
-          <div class="value" id="statTotalRev">—</div>
-        </div>
-      </div>
-
-      <div class="orders-card">
-        <div class="card-head">
-          <h2>All Orders</h2>
-          <span class="count" id="orderCount">—</span>
-        </div>
-        <table class="admin-table">
+      
+      <div class="table-container">
+        <table>
           <thead>
             <tr>
-              <th>Order</th><th>Customer</th><th>Items</th>
-              <th>Total</th><th>Status</th><th>Date</th><th>Action</th>
+              <th>Order</th>
+              <th>Customer</th>
+              <th>Address</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody id="ordersBody">
-            <tr class="empty-row"><td colspan="7">Loading…</td></tr>
+            <!-- JS injects orders here -->
           </tbody>
         </table>
       </div>
-    </div>
-  </div>
+    </section>
+
+    <!-- TAB: PRODUCTS -->
+    <section id="tab-products" class="tab-section hidden">
+      <div class="header-row">
+        <h1>Products</h1>
+        <button class="btn-primary" onclick="openProductModal()">+ Add Product</button>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th><th>Price</th><th>Stock</th><th>Status</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="productsBody">
+            <!-- JS injects products here -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PLACEHOLDER FOR STAFF/DASHBOARD -->
+    <section id="tab-staff" class="tab-section hidden">
+      <h1>Staff Management</h1>
+      <p>Coming soon...</p>
+    </section>
+
+    <section id="tab-dashboard" class="tab-section hidden">
+      <h1>Store Dashboard</h1>
+      <p>Coming soon...</p>
+    </section>
+
+  </main>
 </div>
 
-<div class="toast" id="toast"></div>
+    <!-- ADD PRODUCT MODAL -->
+    <div id="productModal" class="modal-bg" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
+      <div style="background:white; padding:24px; border-radius:8px; width:100%; max-width:400px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <h2 style="margin-bottom:16px; font-size:18px;">Add New Product</h2>
+        
+        <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:#4b5563;">Product Name</label>
+        <input type="text" id="pName" style="width:100%; padding:8px; margin-bottom:12px; border:1px solid #d1d5db; border-radius:4px;">
+        
+        <div style="display:flex; gap:10px; margin-bottom:12px;">
+          <div style="flex:1;">
+            <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:#4b5563;">Price (₹)</label>
+            <input type="number" id="pPrice" style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:4px;">
+          </div>
+          <div style="flex:1;">
+            <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:#4b5563;">Unit (kg, pack)</label>
+            <input type="text" id="pUnit" style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:4px;">
+          </div>
+        </div>
 
-<script src="/js/admin-api.js"></script>
-<script src="/js/admin.js"></script>
+        <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:#4b5563;">Stock Quantity</label>
+        <input type="number" id="pStock" style="width:100%; padding:8px; margin-bottom:20px; border:1px solid #d1d5db; border-radius:4px;">
+
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button class="btn-action" style="background:#e5e7eb; color:#374151;" onclick="closeProductModal()">Cancel</button>
+          <button class="btn-primary" onclick="saveProduct()">Save Product</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/js/admin-api.js"></script>
+    <script src="/js/admin.js"></script>
 </body>
 </html>

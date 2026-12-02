@@ -7,8 +7,11 @@ from app.api.v1.routes.auth import require_owner
 from datetime import datetime, timedelta
 from app.models.product import Product
 from app.schemas.product import ProductResponse
+from app.models.order import Order
+from app.api.v1.routes.orders import _order_to_dict
 
 router = APIRouter(prefix="/admin", tags=["admin"])
+
 
 @router.get("/products", response_model=list[ProductResponse])
 def all_products(
@@ -50,3 +53,10 @@ def dashboard_stats(
         "revenue_today": float(revenue_today),
         "revenue_total": float(revenue_total),
     }
+@router.get("/all")
+def get_all_orders(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_owner),
+):
+    orders = db.query(Order).order_by(Order.id.desc()).all()
+    return [_order_to_dict(o) for o in orders]

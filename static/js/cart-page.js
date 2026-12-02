@@ -10,7 +10,6 @@ if (!guardCustomerPage()) {
   render();
 }
 
-
 function emojiFor(name) {
   for (const k in EMOJI) if (name.includes(k)) return EMOJI[k];
   return "🛒";
@@ -22,7 +21,7 @@ function render() {
   const container = document.getElementById("cartContainer");
   const user = getUser() || {};
 
-  // Pre-fill saved delivery details from localStorage (or storefront location)
+  // Pre-fill saved delivery details
   const savedName = localStorage.getItem("kirana_receiver_name") || user.name || "";
   const savedPhone = localStorage.getItem("kirana_receiver_phone") || user.phone || "";
   const savedAddress = localStorage.getItem("kirana_delivery_address") || localStorage.getItem("kirana_location") || "";

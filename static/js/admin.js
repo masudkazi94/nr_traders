@@ -1,126 +1,190 @@
-// ===== Owner-only guard =====
-(function guard() {
-  let user;
-  try { user = JSON.parse(localStorage.getItem("kirana_user") || "null"); } catch {}
-  if (!user) { location.href = "/login.html"; return; }
-  if (user.role !== "owner") { location.href = "/"; return; }
-  renderSidebarUser(user);
-})();
+// Admin Dashboard Script
 
-function renderSidebarUser(user) {
-  document.getElementById("userName").textContent = user.name;
-  document.getElementById("userRole").textContent = user.role;
+// 1. Verify Authentication & Role
+const userStr = localStorage.getItem("kirana_user");
+if (!userStr) {
+  window.location.href = "/login.html";
+}
+const user = JSON.parse(userStr);
+
+// Setup UI based on role
+document.getElementById("userName").textContent = user.name;
+document.getElementById("userRole").textContent = user.role.toUpperCase();
+
+if (user.role === "owner") {
+  document.querySelectorAll(".owner-only").forEach(el => el.classList.remove("hidden"));
+  document.getElementById("orderRoleIndicator").textContent = "Viewing as Owner";
+} else if (user.role === "employee") {
+  document.getElementById("orderRoleIndicator").textContent = "Viewing as Order Specialist";
 }
 
+// Logout function
 function logout() {
-  if (!confirm("Logout?")) return;
   localStorage.removeItem("kirana_token");
   localStorage.removeItem("kirana_user");
-  location.href = "/login.html";
+  window.location.href = "/login.html";
 }
 
-// ===== Formatting =====
-function money(n) { return "₹" + Number(n).toFixed(2); }
-function fmtDate(s) { return s ? new Date(s).toLocaleString() : "—"; }
-
-// ===== Stats =====
-async function loadStats() {
-  try {
-    const s = await adminApi.stats();
-    document.getElementById("statTotal").textContent = s.total_orders;
-    document.getElementById("statPending").textContent = s.pending_orders;
-    document.getElementById("statToday").textContent = money(s.revenue_today);
-    document.getElementById("statPendingRev").textContent = s.dispatched_today + " dispatched today";
-    document.getElementById("statTotalRev").textContent = money(s.revenue_total);
-  } catch (e) {
-    console.error("Stats failed:", e);
+// 2. Tab Switching
+function switchTab(tabId) {
+  // Hide all sections
+  document.querySelectorAll(".tab-section").forEach(el => el.classList.add("hidden"));
+  // Deactivate all nav links
+  document.querySelectorAll(".sidebar nav a").forEach(el => el.classList.remove("active"));
+  
+  // Show selected section
+  document.getElementById(`tab-${tabId}`).classList.remove("hidden");
+  
+  // Highlight selected nav link (basic matching)
+  if (event && event.target) {
+    event.target.classList.add("active");
+  } else {
+    // If called programmatically, activate the first matching link
+    const link = document.querySelector(`.sidebar nav a[onclick*="${tabId}"]`);
+    if (link) link.classList.add("active");
   }
+
+  // Load data if switching to specific tabs
+  if (tabId === "orders") loadOrders();
+  if (tabId === "products") loadProducts();
 }
 
-// ===== Orders table =====
+// 3. Load Orders (Placeholder Data for UI)
 async function loadOrders() {
   const tbody = document.getElementById("ordersBody");
+  tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">Loading orders...</td></tr>`;
+  
   try {
     const orders = await adminApi.allOrders();
-    document.getElementById("orderCount").textContent = orders.length + " total";
-
-    if (!orders.length) {
-      tbody.innerHTML = `<tr class="empty-row"><td colspan="7">No orders yet</td></tr>`;
+    
+    if (orders.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;">No orders yet.</td></tr>`;
       return;
     }
 
     tbody.innerHTML = orders.map(o => {
-      const items = o.items.map(i =>
-        `${escapeHtml(i.product_name)} × ${i.quantity}`
-      ).join("<br>");
-      const action = o.status === "pending"
-        ? `<button class="btn-sm btn-dispatch" onclick="dispatchOrder(${o.id})">Dispatch</button>`
-        : "—";
-      return `<tr>
-        <td>#${o.id}</td>
-        <td>${escapeHtml(o.customer_name)}<br>
-            <small style="color:#888">${escapeHtml(o.customer_phone)}</small></td>
-        <td>${items}</td>
-        <td>${money(o.total_amount)}</td>
-        <td><span class="badge ${o.status}">${o.status}</span></td>
-        <td>${fmtDate(o.created_at)}</td>
-        <td>${action}</td>
-      </tr>`;
+      let actionBtn = "";
+      
+      // The flow logic based on status
+      if (o.status === "pending") {
+        actionBtn = `<button class="btn-action" style="background:#10b981;" onclick="changeOrderStatus(${o.id}, 'confirmed')">Confirm Order</button>`;
+      } else if (o.status === "confirmed") {
+        // For Packer
+        actionBtn = `<button class="btn-action" style="background:#6366f1;" onclick="changeOrderStatus(${o.id}, 'packed')">Mark Packed</button>`;
+      } else if (o.status === "packed") {
+        // For Delivery Boy
+        actionBtn = `<button class="btn-action" style="background:#f59e0b;" onclick="changeOrderStatus(${o.id}, 'dispatched')">Out for Delivery</button>`;
+      } else if (o.status === "dispatched") {
+        actionBtn = `<button class="btn-action" style="background:#0ea5e9;" onclick="changeOrderStatus(${o.id}, 'delivered')">Mark Delivered</button>`;
+      } else if (o.status === "delivered") {
+        actionBtn = `<span style="color:#059669; font-weight:bold;">✓ Delivered</span>`;
+      } else if (o.status === "cancelled") {
+        actionBtn = `<span style="color:#dc2626; font-weight:bold;">Cancelled</span>`;
+      }
+
+      // Format items array into a string list
+      const itemsStr = o.items.map(i => `${i.quantity}x ${i.product_name}`).join(", ");
+      
+      // Format date
+      const dateStr = new Date(o.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+      return `
+        <tr>
+          <td>
+            <strong>#${o.id}</strong><br>
+            <span style="font-size:11px; color:#9ca3af;">${dateStr}</span>
+          </td>
+          <td>
+            <strong>${o.customer_name}</strong><br>
+            <span style="font-size:12px; color:#6b7280;">${o.customer_phone}</span>
+          </td>
+          <td style="font-size:13px; color:#4b5563; max-width: 200px;">
+            ${o.delivery_address || 'No address provided'}
+          </td>
+          <td style="font-size:13px;">${itemsStr}</td>
+          <td>₹${o.total_amount}</td>
+          <td><span class="status-badge status-${o.status}">${o.status.toUpperCase()}</span></td>
+          <td>${actionBtn}</td>
+        </tr>
+      `;
     }).join("");
-  } catch (e) {
-    tbody.innerHTML = `<tr class="empty-row"><td colspan="7">Failed to load: ${escapeHtml(e.message)}</td></tr>`;
+    
+  } catch (error) {
+    console.error(error);
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:red;">Failed to load orders.</td></tr>`;
   }
 }
 
-async function dispatchOrder(id) {
-  if (!confirm(`Mark order #${id} as dispatched?`)) return;
+async function changeOrderStatus(orderId, newStatus) {
+  if (!confirm(`Change order #${orderId} to ${newStatus}?`)) return;
+  
   try {
-    await adminApi.dispatch(id);
-    showToast(`Order #${id} dispatched`, "success");
-    loadOrders();
-    loadStats();
+    await adminApi.updateStatus(orderId, newStatus);
+    loadOrders(); // Refresh table
   } catch (e) {
-    showToast(e.message, "error");
+    alert("Error: " + e.message);
   }
 }
 
-// ===== Utilities (escapeHtml + showToast) =====
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
-}
-function showToast(msg, kind) {
-  let t = document.getElementById("toast");
-  if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; document.body.appendChild(t); }
-  t.textContent = msg;
-  t.className = "toast show " + (kind || "");
-  clearTimeout(window._tt); window._tt = setTimeout(() => t.className = "toast", 2400);
-}
-
-// ===== Live SSE =====
-function initSSE() {
-  const dot = document.getElementById("liveDot");
-  const label = document.getElementById("liveLabel");
-  const es = new EventSource(API_BASE + "/orders/stream");
-
-  es.onopen = () => {
-    dot.classList.add("on");
-    label.textContent = "Live — new orders appear instantly";
-  };
-  es.onmessage = (e) => {
-    console.log("SSE push:", e.data);
-    loadOrders();
-    loadStats();
-  };
-  es.onerror = () => {
-    dot.classList.remove("on");
-    label.textContent = "Reconnecting…";
-  };
+// 4. Load Products (Placeholder Data for UI)
+async function loadProducts() {
+  const tbody = document.getElementById("productsBody");
+  tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Loading...</td></tr>`;
+  
+  try {
+    const products = await adminApi.products();
+    if (!products.length) {
+       tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">No products in database. Add one above.</td></tr>`;
+       return;
+    }
+    
+    tbody.innerHTML = products.map(p => `
+      <tr>
+        <td><strong>${p.name}</strong></td>
+        <td>₹${p.price}</td>
+        <td>${p.stock_qty}</td>
+        <td>${p.is_active ? '🟢 Active' : '🔴 Hidden'}</td>
+        <td><button class="btn-action">Edit</button></td>
+      </tr>
+    `).join("");
+  } catch (error) {
+    console.error(error);
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:red;">Failed to load products.</td></tr>`;
+  }
 }
 
-// ===== Init =====
-loadStats();
+// --- PRODUCT MODAL LOGIC ---
+function openProductModal() {
+  document.getElementById("productModal").style.display = "flex";
+}
+
+function closeProductModal() {
+  document.getElementById("productModal").style.display = "none";
+  document.getElementById("pName").value = "";
+  document.getElementById("pPrice").value = "";
+  document.getElementById("pUnit").value = "";
+  document.getElementById("pStock").value = "";
+}
+
+async function saveProduct() {
+  const name = document.getElementById("pName").value.trim();
+  const price = parseFloat(document.getElementById("pPrice").value);
+  const unit = document.getElementById("pUnit").value.trim();
+  const stock = parseFloat(document.getElementById("pStock").value);
+
+  if (!name || !price || !unit || isNaN(stock)) {
+    alert("Please fill all fields correctly.");
+    return;
+  }
+
+  try {
+    await adminApi.addProduct({ name, price, unit, stock_qty: stock });
+    closeProductModal();
+    loadProducts(); // Refresh the table
+  } catch (e) {
+    alert("Error: " + e.message);
+  }
+}
+
+// Initialize
 loadOrders();
-initSSE();
-setInterval(loadStats, 30000);

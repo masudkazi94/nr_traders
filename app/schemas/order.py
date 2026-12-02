@@ -9,6 +9,9 @@ class OrderItemIn(BaseModel):
 class OrderCreate(BaseModel):
     customer_phone: str | None = None
     customer_name: str | None = None
+    delivery_address: str | None = None
+    payment_method: str | None = "COD"
+    order_note: str | None = None
     items: list[OrderItemIn]
 
 
@@ -28,6 +31,7 @@ class OrderResponse(BaseModel):
     id: int
     customer_phone: str
     customer_name: str
+    delivery_address: str | None = None
     status: str
     total_amount: float
     created_at: str | None = None

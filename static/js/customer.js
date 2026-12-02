@@ -7,18 +7,6 @@ if (!guardCustomerPage()) {
   updateFloatingBar();
 }
 
-const SAMPLE_PRODUCTS = [
-  { id: 101, name: "Ashirvaad Atta", price: 240, unit: "5 kg", stock_qty: 10 },
-  { id: 102, name: "Organic Chana Dal", price: 110, unit: "kg", stock_qty: 15 },
-  { id: 103, name: "Mixed Dal", price: 125, unit: "kg", stock_qty: 4 },
-  { id: 104, name: "Original Masala Pack", price: 60, unit: "pack", stock_qty: 20 },
-  { id: 105, name: "Pink Delight Moong Dal", price: 130, unit: "kg", stock_qty: 8 },
-  { id: 106, name: "Queen Basmati Rice", price: 95, unit: "kg", stock_qty: 25 },
-  { id: 107, name: "Oscar Basmati Rice", price: 115, unit: "kg", stock_qty: 3 },
-  { id: 108, name: "Sakhi Combo Pack", price: 85, unit: "pack", stock_qty: 12 },
-  { id: 109, name: "Whole Wheat Flour", price: 55, unit: "kg", stock_qty: 30 },
-];
-
 let globalProducts = {};
 let allProducts = [];
 let activeCategory = "all";
@@ -31,10 +19,8 @@ async function loadProducts() {
   let products = [];
   try {
     products = await api.listProducts();
-    if (!products || !products.length) products = SAMPLE_PRODUCTS;
   } catch (error) {
     console.warn("Could not load products; showing sample products.", error);
-    products = SAMPLE_PRODUCTS;
   }
   allProducts = products;
   globalProducts = {};

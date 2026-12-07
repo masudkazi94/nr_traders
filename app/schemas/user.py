@@ -17,4 +17,5 @@ class UserResponse(BaseModel):
     phone: str
     name: str
     role: str
+    vendor_id: int | None = None
     model_config = {"from_attributes": True}

@@ -2,12 +2,15 @@ import asyncio
 import json
 from fastapi.responses import StreamingResponse
 
-admin_listeners: list[asyncio.Queue] = []
+# each listener = (event_loop, queue)
+admin_listeners: list[tuple[asyncio.AbstractEventLoop, asyncio.Queue]] = []
 
 
 async def stream_orders_response() -> StreamingResponse:
-    q = asyncio.Queue()
-    admin_listeners.append(q)
+    loop = asyncio.get_running_loop()
+    q: asyncio.Queue = asyncio.Queue()
+    entry = (loop, q)
+    admin_listeners.append(entry)
 
     async def event_gen():
         try:
@@ -18,8 +21,8 @@ async def stream_orders_response() -> StreamingResponse:
                 except asyncio.TimeoutError:
                     yield ": heartbeat\n\n"
         finally:
-            if q in admin_listeners:
-                admin_listeners.remove(q)
+            if entry in admin_listeners:
+                admin_listeners.remove(entry)
 
     return StreamingResponse(
         event_gen(),
@@ -29,8 +32,9 @@ async def stream_orders_response() -> StreamingResponse:
 
 
 def notify_admins(order_dict: dict) -> None:
-    for q in admin_listeners:
+    """Called from normal (threadpool) routes, so hand the message to the event loop safely."""
+    for loop, q in list(admin_listeners):
         try:
-            q.put_nowait(order_dict)
-        except asyncio.QueueFull:
+            loop.call_soon_threadsafe(q.put_nowait, order_dict)
+        except RuntimeError:
             pass

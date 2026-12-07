@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>N.R. Mart Vendor</title><link rel="stylesheet" href="/common.css"></head>
+<body><div id="app"></div>
+<script src="/common.js"></script>
+<script>
+staffApp({
+  key: 'nr_staff_token', role: 'vendor', title: 'N.R. Mart · Vendor',
+  tabs: [
+    { id: 'dash', label: '📊 Sales', render: async (el, c) => {
+      const s = await c.api.get('/vendor/stats');
+      const st = (l, v) => `<div class="stat"><small>${l}</small><b>${v}</b></div>`;
+      el.innerHTML = `<div class="stats">${st('Orders', s.orders_count)}${st('In progress', s.pending_orders)}${st('Items sold', s.items_sold)}${st('Gross sales', money(s.gross_sales))}${st('Commission (' + s.commission_rate + '%)', money(s.commission))}${st('Your earnings', money(s.net_earnings))}${st('Products', s.products)}</div>
+        <div class="card"><h3>⚠️ Low stock (5 or less)</h3>${s.low_stock.length ? s.low_stock.map(p => `<p>${esc(p.name)} — <b>${p.stock_qty} ${esc(p.unit)}</b></p>`).join('') : '<p class="mut">All products are well stocked.</p>'}</div>
+        <p class="mut">Cancelled orders are not counted in sales.</p>`;
+    }},
+    { id: 'orders', label: '🧾 Orders', render: async (el, c) => {
+      const os = await c.api.get('/vendor/orders');
+      el.innerHTML = os.length ? os.map(o => `<div class="card"><div class="row"><b>#${o.id}</b> ${statusBadge(o.status)}<small>${dt(o.created_at)}</small><span class="sp"></span><b>${money(o.vendor_total)}</b></div>
+        <p style="margin-top:6px"><b>${esc(o.customer_name)}</b> · ${esc(o.customer_phone)}</p><p class="mut">📍 ${esc(o.delivery_address || '—')}</p>
+        <ul style="margin:8px 0 0 18px">${o.items.map(i => `<li>${esc(i.product_name)} × ${i.quantity} = ${money(i.line_total)}</li>`).join('')}</ul></div>`).join('') : '<div class="card mut">No orders for your products yet.</div>';
+    }},
+    { id: 'products', label: '📦 My Products', render: async (el, c) => {
+      const prods = await c.api.get('/vendor/products');
+      el.innerHTML = `<div class="row" style="margin-bottom:10px"><b>${prods.length} products</b><span class="sp"></span><button class="btn" id="add">+ Add product</button></div>
+        <div class="card tw"><table><tr><th></th><th>Product</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr>
+        ${prods.map(p => `<tr><td><img class="thumb" src="${esc(p.image_url || PH)}" onerror="this.onerror=null;this.src=PH"></td><td><b>${esc(p.name)}</b></td><td>${money(p.price)}/${esc(p.unit)}</td><td>${p.stock_qty}</td><td>${p.is_active ? '<span class="badge b-ok">Visible</span>' : '<span class="badge b-off">Hidden</span>'}</td>
+        <td style="white-space:nowrap">
+          <button class="btn sm sec" data-e="${p.id}">Edit</button> 
+          <button class="btn sm sec" data-t="${p.id}">${p.is_active ? 'Hide' : 'Show'}</button>
+          <button class="btn sm red" data-d="${p.id}" title="Delete product">Delete</button>
+        </td></tr>`).join('')}</table></div>`;
+        
+      $('#add').onclick = () => productModal({ api: c.api, base: '/vendor/products', onSaved: c.reload });
+      el.querySelectorAll('[data-e]').forEach(b => b.onclick = () => productModal({ api: c.api, base: '/vendor/products', product: prods.find(p => p.id == b.dataset.e), onSaved: c.reload }));
+      
+      el.querySelectorAll('[data-t]').forEach(b => b.onclick = async () => { 
+        try { await c.api.put(`/vendor/products/${b.dataset.t}/toggle`); c.reload(); } catch (e) { toast(e.message, true); } 
+      });
+
+      // DELETE LOGIC GOES HERE
+      el.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => {
+        if (!confirm('Delete this product permanently?')) return;
+        try {
+          await c.api.req('DELETE', `/vendor/products/${b.dataset.d}`);
+          toast('Product deleted');
+          c.reload();
+        } catch (e) {
+          toast(e.message, true);
+        }
+      });
+    }},
+  ]
+});
+</script></body></html>

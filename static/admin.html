@@ -1,125 +1,140 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin Dashboard — N.R. Patil</title>
-<link rel="stylesheet" href="/css/admin.css">
-</head>
-<body>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>N.R. Mart Admin</title><link rel="stylesheet" href="/common.css"></head>
+<body><div id="app"></div>
+<script src="/common.js"></script>
+<script>
+const STATUSES = ['pending','confirmed','packed','dispatched','delivered','cancelled'];
+let orderFilter = '';
 
-<div class="admin-layout">
-  <!-- SIDEBAR -->
-  <aside class="sidebar">
-    <div class="brand">N.R. Patil <span>Admin</span></div>
-    <nav id="sideNav">
-      <a href="#" class="active" onclick="switchTab('orders')">📦 Orders</a>
-      <a href="#" onclick="switchTab('products')">🏷️ Products</a>
-      <!-- The items below will only be shown if the user is an Owner -->
-      <a href="#" id="navStaff" class="owner-only hidden" onclick="switchTab('staff')">👥 Staff</a>
-      <a href="#" id="navDashboard" class="owner-only hidden" onclick="switchTab('dashboard')">📊 Dashboard</a>
-    </nav>
-    <div class="user-box">
-      <div><strong id="userName">Loading...</strong></div>
-      <div style="font-size:12px; color:#ccc;" id="userRole"></div>
-      <button onclick="logout()">Logout</button>
-    </div>
-  </aside>
-
-  <!-- MAIN CONTENT -->
-  <main class="main-content">
-    
-    <!-- TAB: ORDERS -->
-    <section id="tab-orders" class="tab-section">
-      <div class="header-row">
-        <h1>Orders</h1>
-        <div class="role-badge" id="orderRoleIndicator">Viewing as Specialist</div>
-      </div>
+staffApp({
+  key: 'nr_staff_token', role: 'owner', title: 'N.R. Mart · Admin',
+  tabs: [
+    { id: 'dash', label: '📊 Dashboard', render: async (el, c) => {
+      const s = await c.api.get('/admin/stats');
+      const st = (l, v) => `<div class="stat"><small>${l}</small><b>${v}</b></div>`;
+      el.innerHTML = `<div class="stats">${st('Orders today', s.today_orders)}${st('Pending orders', s.pending_orders)}${st('Total orders', s.total_orders)}${st('Revenue', money(s.revenue_total))}${st('Vendors', s.vendors)}${st('Products', s.products)}${st('New franchise leads', s.new_leads)}</div>`;
+    }},
+    { id: 'orders', label: '🧾 Orders', render: async (el, c) => {
+      const all = await c.api.get('/orders/admin/all');
+      const list = orderFilter ? all.filter(o => o.status === orderFilter) : all;
+      el.innerHTML = `<div class="row" style="margin-bottom:10px"><select id="of" style="max-width:200px"><option value="">All statuses</option>${STATUSES.map(s => `<option ${s === orderFilter ? 'selected' : ''}>${s}</option>`).join('')}</select><span class="sp"></span><button class="btn sec sm" id="rf">↻ Refresh</button></div>` +
+        (list.length ? list.map(o => `<div class="card"><div class="row"><b>#${o.id}</b> ${statusBadge(o.status)}<small>${dt(o.created_at)}</small><span class="sp"></span><b>${money(o.total_amount)}</b></div>
+          <p style="margin-top:6px"><b>${esc(o.customer_name)}</b> · <a href="tel:${esc(o.customer_phone)}">${esc(o.customer_phone)}</a></p>
+          <p class="mut">📍 ${esc(o.delivery_address || '—')}</p><p class="mut">💳 ${o.payment_method === 'UPI' ? 'UPI on delivery' : 'Cash on delivery'}${o.order_note ? ' · Note: ' + esc(o.order_note) : ''}</p>
+          <ul style="margin:8px 0 8px 18px">${o.items.map(i => `<li>${esc(i.product_name)} × ${i.quantity} = ${money(i.line_total)}</li>`).join('')}</ul>
+          <div class="row"><small>Status:</small><select data-oid="${o.id}" style="max-width:170px" ${o.status === 'cancelled' ? 'disabled' : ''}>${STATUSES.map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div></div>`).join('') : '<div class="card mut">No orders found.</div>');
+      $('#of').onchange = e => { orderFilter = e.target.value; c.reload(); };
+      $('#rf').onclick = () => c.reload();
+      el.querySelectorAll('select[data-oid]').forEach(s => s.onchange = async () => {
+        if (s.value === 'cancelled' && !confirm('Cancel this order? Stock will be restored.')) return c.reload();
+        try { await c.api.put(`/orders/${s.dataset.oid}/status?new_status=${s.value}`); toast('Order updated'); } catch (e) { toast(e.message, true); }
+        c.reload();
+      });
+    }},
+    { id: 'products', label: '📦 Products', render: async (el, c) => {
+      const [prods, vendors] = await Promise.all([c.api.get('/admin/products'), c.api.get('/admin/vendors')]);
       
-      <div class="table-container">
+      el.innerHTML = `<div class="row" style="margin-bottom:10px">
+        <b>${prods.length} products</b>
+        <span class="sp"></span>
+        <button class="btn" id="add">+ Add product</button>
+      </div>
+      ${!vendors.length ? '<div class="card err">Add a vendor first (Vendors tab). Every product belongs to a vendor.</div>' : ''}
+      <div class="card tw">
         <table>
-          <thead>
+          <tr><th></th><th>Product</th><th>Vendor</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr>
+          ${prods.map(p => `
             <tr>
-              <th>Order</th>
-              <th>Customer</th>
-              <th>Address</th>
-              <th>Items</th>
-              <th>Total</th>
-              <th>Status</th>
-              <th>Action</th>
+              <td><img class="thumb" src="${esc(p.image_url || PH)}" onerror="this.onerror=null;this.src=PH"></td>
+              <td><b>${esc(p.name)}</b><br><small>${esc(p.description || '')}</small></td>
+              <td>${esc(p.vendor_name || '—')}</td>
+              <td>${money(p.price)}/${esc(p.unit)}</td>
+              <td>${p.stock_qty}</td>
+              <td>${p.is_active ? '<span class="badge b-ok">Visible</span>' : '<span class="badge b-off">Hidden</span>'}</td>
+              <td style="white-space:nowrap">
+                <button class="btn sm sec" data-e="${p.id}">Edit</button> 
+                <button class="btn sm sec" data-t="${p.id}">${p.is_active ? 'Hide' : 'Show'}</button>
+                <button class="btn sm red" data-d="${p.id}" title="Delete product">Delete</button>
+              </td>
             </tr>
-          </thead>
-          <tbody id="ordersBody">
-            <!-- JS injects orders here -->
-          </tbody>
+          `).join('')}
         </table>
-      </div>
-    </section>
-
-    <!-- TAB: PRODUCTS -->
-    <section id="tab-products" class="tab-section hidden">
-      <div class="header-row">
-        <h1>Products</h1>
-        <button class="btn-primary" onclick="openProductModal()">+ Add Product</button>
-      </div>
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th><th>Price</th><th>Stock</th><th>Status</th><th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="productsBody">
-            <!-- JS injects products here -->
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- PLACEHOLDER FOR STAFF/DASHBOARD -->
-    <section id="tab-staff" class="tab-section hidden">
-      <h1>Staff Management</h1>
-      <p>Coming soon...</p>
-    </section>
-
-    <section id="tab-dashboard" class="tab-section hidden">
-      <h1>Store Dashboard</h1>
-      <p>Coming soon...</p>
-    </section>
-
-  </main>
-</div>
-
-    <!-- ADD PRODUCT MODAL -->
-    <div id="productModal" class="modal-bg" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
-      <div style="background:white; padding:24px; border-radius:8px; width:100%; max-width:400px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
-        <h2 style="margin-bottom:16px; font-size:18px;">Add New Product</h2>
-        
-        <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:#4b5563;">Product Name</label>
-        <input type="text" id="pName" style="width:100%; padding:8px; margin-bottom:12px; border:1px solid #d1d5db; border-radius:4px;">
-        
-        <div style="display:flex; gap:10px; margin-bottom:12px;">
-          <div style="flex:1;">
-            <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:#4b5563;">Price (₹)</label>
-            <input type="number" id="pPrice" style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:4px;">
-          </div>
-          <div style="flex:1;">
-            <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:#4b5563;">Unit (kg, pack)</label>
-            <input type="text" id="pUnit" style="width:100%; padding:8px; border:1px solid #d1d5db; border-radius:4px;">
-          </div>
-        </div>
-
-        <label style="display:block; font-size:12px; font-weight:600; margin-bottom:4px; color:#4b5563;">Stock Quantity</label>
-        <input type="number" id="pStock" style="width:100%; padding:8px; margin-bottom:20px; border:1px solid #d1d5db; border-radius:4px;">
-
-        <div style="display:flex; justify-content:flex-end; gap:10px;">
-          <button class="btn-action" style="background:#e5e7eb; color:#374151;" onclick="closeProductModal()">Cancel</button>
-          <button class="btn-primary" onclick="saveProduct()">Save Product</button>
-        </div>
-      </div>
-    </div>
-
-    <script src="/js/admin-api.js"></script>
-    <script src="/js/admin.js"></script>
-</body>
-</html>
+      </div>`;
+      
+      $('#add').onclick = () => productModal({ api: c.api, base: '/products', vendors, onSaved: c.reload });
+      
+      el.querySelectorAll('[data-e]').forEach(b => b.onclick = () => productModal({ api: c.api, base: '/products', vendors, product: prods.find(p => p.id == b.dataset.e), onSaved: c.reload }));
+      
+      el.querySelectorAll('[data-t]').forEach(b => b.onclick = async () => { 
+        try { await c.api.put(`/products/${b.dataset.t}/toggle`); c.reload(); } catch (e) { toast(e.message, true); } 
+      });
+      
+      el.querySelectorAll('[data-d]').forEach(b => b.onclick = async () => {
+        if (!confirm('Are you sure you want to permanently delete this product? This cannot be undone.')) return;
+        try {
+          await c.api.req('DELETE', `/products/${b.dataset.d}`);
+          toast('Product deleted');
+          c.reload();
+        } catch (e) {
+          toast(e.message, true);
+        }
+      });
+    }},
+    { id: 'vendors', label: '🏪 Vendors', render: async (el, c) => {
+      const vendors = await c.api.get('/admin/vendors');
+      el.innerHTML = `<div class="row" style="margin-bottom:10px"><b>${vendors.length} vendors</b><span class="sp"></span><button class="btn" id="addv">+ Add vendor</button></div>
+        <div class="card tw"><table><tr><th>Vendor</th><th>Login phone</th><th>Commission</th><th>Products</th><th>Sales</th><th></th></tr>
+        ${vendors.map(v => `<tr><td><b>${esc(v.name)}</b></td><td>${esc(v.contact_phone)}</td><td>${v.commission_rate}%</td><td>${v.product_count}</td><td>${money(v.sales_total)}</td>
+        <td style="white-space:nowrap"><button class="btn sm sec" data-ev="${v.id}">Edit</button> <button class="btn sm" data-ap="${v.id}">+ Product</button></td></tr>`).join('')}</table></div>
+        <p class="mut">Vendors log in at <b>/vendor.html</b> with their phone and password.</p>`;
+      const form = v => {
+        const edit = !!v, m = modal(`<h3>${edit ? 'Edit' : 'Add'} vendor</h3><label>Shop / vendor name *</label><input id="vn" value="${esc(v?.name)}">
+          <label>Login phone (10 digits) *</label><input id="vp" inputmode="numeric" maxlength="10" value="${esc(v?.contact_phone)}">
+          <label>${edit ? 'New password (leave blank to keep)' : 'Password * (min 6)'}</label><input id="vw" type="text" autocomplete="off">
+          <label>Commission %</label><input id="vc" type="number" min="0" max="100" value="${v ? v.commission_rate : 10}">
+          <div class="err" id="ve"></div><div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn sec" id="vx">Cancel</button><button class="btn" id="vs">Save</button></div>`);
+        $('#vx', m.el).onclick = m.close;
+        $('#vs', m.el).onclick = async () => {
+          const body = { name: $('#vn', m.el).value.trim(), contact_phone: $('#vp', m.el).value.trim(), commission_rate: parseInt($('#vc', m.el).value) || 0 };
+          const pw = $('#vw', m.el).value; if (pw || !edit) body.password = pw;
+          if (!body.name) return $('#ve', m.el).textContent = 'Name is required';
+          if (!/^[0-9]{10}$/.test(body.contact_phone)) return $('#ve', m.el).textContent = 'Phone must be 10 digits';
+          if (!edit && pw.length < 6) return $('#ve', m.el).textContent = 'Password must be at least 6 characters';
+          $('#vs', m.el).disabled = true;
+          try { await (edit ? c.api.put('/admin/vendors/' + v.id, body) : c.api.post('/admin/vendors', body)); m.close(); toast('Vendor saved'); c.reload(); }
+          catch (e) { $('#ve', m.el).textContent = e.message; $('#vs', m.el).disabled = false; }
+        };
+      };
+      $('#addv').onclick = () => form(null);
+      el.querySelectorAll('[data-ev]').forEach(b => b.onclick = () => form(vendors.find(v => v.id == b.dataset.ev)));
+      el.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => productModal({ api: c.api, base: '/products', vendors, product: { vendor_id: +b.dataset.ap }, onSaved: c.reload }));
+      el.querySelectorAll('[data-dv]').forEach(b => b.onclick = async () => {
+        if (!confirm('Are you sure you want to permanently delete this vendor? Make sure all their products are deleted first.')) return;
+        try {
+          await c.api.req('DELETE', `/admin/vendors/${b.dataset.dv}`);
+          toast('Vendor deleted');
+          c.reload();
+        } catch (e) {
+          toast(e.message, true);
+        }
+      });
+    }},
+    { id: 'leads', label: '🤝 Franchise', render: async (el, c) => {
+      const leads = await c.api.get('/franchise');
+      el.innerHTML = leads.length ? leads.map(l => `<div class="card"><div class="row"><b>${esc(l.name)}</b><span class="badge b-${l.status}">${l.status}</span><span class="sp"></span><small>${dt(l.created_at)}</small></div>
+        <p>📞 <a href="tel:${esc(l.phone)}">${esc(l.phone)}</a>${l.shop_name ? ' · 🏪 ' + esc(l.shop_name) : ''}${l.city ? ' · 📍 ' + esc(l.city) : ''}</p>${l.message ? `<p class="mut">${esc(l.message)}</p>` : ''}
+        <button class="btn sm sec" data-l="${l.id}" style="margin-top:8px">${l.status === 'new' ? 'Mark contacted' : 'Mark new'}</button></div>`).join('') : '<div class="card mut">No franchise enquiries yet.</div>';
+      el.querySelectorAll('[data-l]').forEach(b => b.onclick = async () => { await c.api.put(`/franchise/${b.dataset.l}/contacted`); c.reload(); });
+    }},
+  ],
+  onReady: c => {
+    // live new-order alerts
+    try {
+      const es = new EventSource('/api/v1/orders/stream?token=' + encodeURIComponent(c.api.token));
+      es.onmessage = e => { const o = JSON.parse(e.data); toast(`🔔 New order #${o.id} · ${money(o.total_amount)}`); if (document.querySelector('.tabs .on')?.dataset.t === 'orders' || document.querySelector('.tabs .on')?.dataset.t === 'dash') c.reload(); };
+    } catch {}
+  }
+});
+</script></body></html>

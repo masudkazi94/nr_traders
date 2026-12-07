@@ -70,11 +70,24 @@ def require_owner(user: User = Depends(require_user)) -> User:
     return user
 
 
+def require_vendor(user: User = Depends(require_user)) -> User:
+    if user.role != "vendor" or not user.vendor_id:
+        raise HTTPException(403, "Vendor access only")
+    return user
+
+
+def require_staff(user: User = Depends(require_user)) -> User:
+    if user.role not in ("owner", "vendor"):
+        raise HTTPException(403, "Staff access only")
+    return user
+
+
 @router.get("/me")
 def me(user: User | None = Depends(get_current_user)):
     if not user:
         return {"user": None}
     return {"user": UserResponse.model_validate(user).model_dump()}
+
 
 @router.post("/bootstrap-owner")
 def bootstrap_owner(data: UserRegister, db: Session = Depends(get_db)):

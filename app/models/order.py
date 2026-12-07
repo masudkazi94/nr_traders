@@ -10,7 +10,9 @@ class Order(Base):
     id = Column(Integer, primary_key=True)
     customer_phone = Column(String, nullable=False)
     customer_name = Column(String, nullable=False)
-    delivery_address = Column(String, nullable=True) # <-- ADD THIS LINE
+    delivery_address = Column(String, nullable=True)
+    payment_method = Column(String, nullable=True, default="COD")
+    order_note = Column(String, nullable=True)
     status = Column(String, default="pending")
     total_amount = Column(Numeric(10, 2), default=0)
     created_at = Column(DateTime, server_default=func.now())

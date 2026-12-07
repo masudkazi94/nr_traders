@@ -1,181 +1,394 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#123d2b">
-  <title>NR Patil — Fresh groceries, delivered home</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/components.css">
-  <link rel="stylesheet" href="/css/customer.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>N.R. Mart — Fresh Groceries</title>
+<meta name="theme-color" content="#0c831f">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="stylesheet" href="/common.css">
 </head>
-<body>
-<header class="site-header">
-  <div class="header-inner">
-    <a class="brand" href="/" aria-label="NR Patil home" style="display: flex; align-items: center; gap: 8px; text-decoration: none;">
-      <img src="/images/logo.png" alt="Logo" style="width: 32px; height: 32px; object-fit: contain;">
-      <span style="font-family: 'Manrope', sans-serif; font-size: 26px; font-weight: 800; color: #1e3a8a; letter-spacing: -0.5px;">
-        N.R. Patil
-      </span>
-    </a>
+<body data-r="home">
 
-    <div class="delivery-wrap">
-      <span class="delivery-icon" aria-hidden="true">⌖</span>
-      <div class="delivery-field">
-        <small>DELIVERING TO</small>
-        <input id="deliveryLocation" type="text" autocomplete="off" placeholder="Enter your location" aria-label="Search delivery location">
-        <div id="locationSuggestions" class="location-suggestions" role="listbox"></div>
-      </div>
-      <span class="chevron">⌄</span>
-    </div>
+<header class="hdr"><div class="hdr-in">
+  <button class="hb menu" id="menu" aria-label="Menu"><i data-ic="menu"></i></button>
+  <span class="logo" data-go="#/"><span class="mk">NR</span><span>N.R. <em>Mart</em></span></span>
+  <div class="dlv"><b id="dt"></b><small id="dc"></small></div>
+  <div class="hs"><i data-ic="search"></i><input type="search" id="sq" placeholder='Search "atta", "dal", "oil"…' autocomplete="off"></div>
+  <span class="sp hsp"></span>
+  <button class="hb" data-go="#/account" aria-label="Account"><i data-ic="user"></i><span class="lbl">Account</span></button>
+  <button class="hb cartbtn" id="cartBtn" data-go="#/cart" aria-label="Cart"><i data-ic="cart"></i><span class="ct" id="ct">Cart</span><span class="n" id="cn" hidden>0</span></button>
+</div></header>
 
-    <div class="header-actions">
-      <!-- This is where My Orders and Auth buttons will load -->
-      <span id="authSlot"></span>
-      
-      <a class="cart-pill" href="/cart.html" aria-label="Open shopping cart">
-        <span class="cart-icon">🛒</span>
-        <span class="cart-label">My Cart</span>
-        <span class="cart-summary">
-          <strong id="headerCartTotal">₹0</strong>
-          <small><span id="cartBadge" class="cart-badge hidden">0</span> items</small>
-        </span>
-      </a>
-    </div>
+<div id="drawer"><div class="bg" id="dbg"></div><nav>
+  <span class="logo"><span class="mk">NR</span><span>N.R. <em>Mart</em></span></span>
+  <a data-go="#/"><i data-ic="home"></i> Home</a>
+  <a data-go="#/orders"><i data-ic="orders"></i> My Orders</a>
+  <a data-go="#/about"><i data-ic="info"></i> About</a>
+  <a data-go="#/franchise"><i data-ic="users"></i> Franchise</a>
+  <div class="ft">Fresh stock · Fair prices · Local vendors</div>
+</nav></div>
+
+<main id="view"></main>
+
+<div class="cbar" id="cbar" data-go="#/cart" hidden><div><b id="cbn"></b><small id="cbt"></small></div><span>View cart <i data-ic="chev"></i></span></div>
+
+<nav class="bnav">
+  <a data-go="#/" data-nav="home"><i data-ic="home"></i>Home</a>
+  <a data-go="#/orders" data-nav="orders"><i data-ic="orders"></i>Orders</a>
+  <a data-go="#/cart" data-nav="cart"><i data-ic="cart"></i>Cart</a>
+  <a data-go="#/account" data-nav="account"><i data-ic="user"></i>Account</a>
+</nav>
+
+<footer>
+  <div class="fgrid">
+    <div><h4><span class="logo" style="font-size:18px"><span class="mk" style="width:28px;height:28px;font-size:12px">NR</span></span> N.R. Mart</h4>
+      <p>Fresh groceries, daily essentials, and local brands delivered to your doorstep.</p></div>
+    <div><h4>Company Info</h4>
+      <p>N.R. Technologies Pvt Ltd</p><p>📍 123 Main Market, Gadhinglaj, MH 416502</p><p>📞 +91 98765 43210</p><p>✉️ support@nrmart.in</p></div>
+    <div><h4>Legal</h4>
+      <p>GSTIN: 27AABCU9603R1ZM (Demo)</p><p>FSSAI Lic: 12345678901234</p>
+      <a href="#">Terms &amp; Conditions</a><a href="#">Privacy Policy</a></div>
   </div>
-</header>
-
-<main>
-  <!-- HERO SLIDER -->
-  <section class="hero-shell" aria-label="Featured offers">
-    <div class="hero-slider" id="heroSlider">
-      
-      <!-- Slide 1 -->
-      <article class="hero-slide slide-one is-active">
-        <!-- If you add an image named /images/banner1.jpg, it will show up here -->
-        <div class="hero-bg" style="background-image: url('/images/banner1.jpg');"></div>
-        <div class="hero-copy">
-          <span class="eyebrow"><span class="eyebrow-dot"></span> YOUR DAILY GROCERY PARTNER</span>
-          <h1>Good food.<br><em>Good days.</em></h1>
-          <p>Everyday essentials, carefully selected and delivered right to your doorstep.</p>
-          <a class="hero-cta" href="#shop">Explore groceries <span>→</span></a>
-        </div>
-        <div class="slide-number">01 <span>/ 03</span></div>
-      </article>
-
-      <!-- Slide 2 -->
-      <article class="hero-slide slide-two">
-        <div class="hero-bg" style="background-image: url('/images/banner2.jpg');"></div>
-        <div class="hero-copy">
-          <span class="eyebrow"><span class="eyebrow-dot"></span> STOCK UP & SAVE</span>
-          <h1>Pantry full.<br><em>Mind at ease.</em></h1>
-          <p>Rice, atta, dals and all the kitchen staples your family needs.</p>
-          <a class="hero-cta" href="#shop">Shop pantry essentials <span>→</span></a>
-        </div>
-        <div class="slide-number">02 <span>/ 03</span></div>
-      </article>
-
-      <!-- Slide 3 -->
-      <article class="hero-slide slide-three">
-        <div class="hero-bg" style="background-image: url('/images/banner3.jpg');"></div>
-        <div class="hero-copy">
-          <span class="eyebrow"><span class="eyebrow-dot"></span> THE EASY WAY TO SHOP</span>
-          <h1>Your list.<br><em>Our delivery.</em></h1>
-          <p>Choose what you need, place your order and get groceries delivered home.</p>
-          <a class="hero-cta" href="#shop">Start shopping <span>→</span></a>
-        </div>
-        <div class="slide-number">03 <span>/ 03</span></div>
-      </article>
-
-      <div class="slider-controls">
-        <button type="button" id="slidePrev" aria-label="Previous banner">←</button>
-        <div class="slider-dots" id="sliderDots">
-          <button class="is-active" type="button"></button>
-          <button type="button"></button>
-          <button type="button"></button>
-        </div>
-        <button type="button" id="slideNext" aria-label="Next banner">→</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- SEARCH -->
-  <section class="search-section" aria-label="Find groceries">
-    <div class="search-heading">
-      <span class="search-kicker">THE GOOD STUFF, JUST A SEARCH AWAY</span>
-      <h2>What are you looking for?</h2>
-    </div>
-    <label class="main-search">
-      <span aria-hidden="true">⌕</span>
-      <input id="productSearch" type="search" placeholder="Search for atta, rice, dal, masala..." autocomplete="off">
-      <kbd>SEARCH</kbd>
-    </label>
-    <div class="quick-search">
-      <span>Popular:</span>
-      <button type="button" data-search="atta">Atta</button>
-      <button type="button" data-search="rice">Rice</button>
-      <button type="button" data-search="dal">Dal</button>
-      <button type="button" data-search="masala">Masala</button>
-    </div>
-  </section>
-
-  <!-- PRODUCTS GRID -->
-  <section class="shop-section" id="shop">
-    <div class="section-top">
-      <div>
-        <span class="section-kicker">A LITTLE SOMETHING FOR EVERY HOME</span>
-        <h2>Shop your essentials<span>.</span></h2>
-        <p class="section-subtitle">The everyday favourites, all in one place.</p>
-      </div>
-      <span class="item-count" id="productCount">Loading products...</span>
-    </div>
-    <div class="products-toolbar">
-      <div class="category-pills" id="categoryPills">
-        <button class="category-pill active" type="button" data-category="all">All products</button>
-        <button class="category-pill" type="button" data-category="atta">Atta & Flour</button>
-        <button class="category-pill" type="button" data-category="rice">Rice</button>
-        <button class="category-pill" type="button" data-category="dal">Dals & Pulses</button>
-        <button class="category-pill" type="button" data-category="masala">Masala</button>
-      </div>
-      <span class="secure-note">✦ Quality essentials for your home</span>
-    </div>
-    <div class="products-grid" id="products">
-      <div class="loading-state">Getting your groceries ready...</div>
-    </div>
-    <div class="empty-state hidden" id="emptyProducts">
-      <span>🥬</span><h3>No products found</h3><p>Try another search or choose a different category.</p>
-      <button type="button" id="clearSearch">Clear search</button>
-    </div>
-  </section>
-
-  <section class="promise-strip">
-    <div><span>🌿</span><p><strong>Thoughtfully selected</strong><small>Everyday grocery essentials</small></p></div>
-    <div><span>🏡</span><p><strong>Delivered to your home</strong><small>Shop from the comfort of home</small></p></div>
-    <div><span>🤝</span><p><strong>Local roots, warm service</strong><small>NR Patil is here for your family</small></p></div>
-  </section>
-</main>
-
-<!-- FLOATING CART BAR -->
-<div class="floating-cart-bar hidden" id="floatingCartBar">
-  <div class="fcb-basket">🛒</div>
-  <div class="fcb-info"><strong id="fcbCount">0 items</strong><small>Added to your basket</small></div>
-  <strong class="fcb-total" id="fcbTotal">₹0</strong>
-  <a class="fcb-btn" href="/cart.html">View cart <span>→</span></a>
-</div>
-
-<footer class="site-footer">
-  <a class="footer-brand" href="/">NR <strong>Patil</strong></a>
-  <p>Good groceries. Conveniently delivered.</p>
-  <small>© <span id="footerYear">2026</span> NR Patil. All rights reserved.</small>
+  <div class="fcopy">© 2026 N.R. Mart. All rights reserved.</div>
 </footer>
 
-<script src="/js/api.js"></script>
-<script src="/js/auth.js"></script>
-<script src="/js/ui.js"></script>
-<script src="/js/cart.js"></script>
-<script src="/js/customer.js"></script>
+<div id="install"><b>Install N.R. Mart</b><p class="mut" style="margin:4px 0 12px">Add to your home screen for faster ordering.</p>
+  <div class="row" style="justify-content:flex-end"><button class="btn sec sm" id="inNo">Not now</button><button class="btn sm" id="inYes">Add to Home screen</button></div></div>
+
+<script src="/common.js"></script>
+<script>
+/* ===== EDIT THESE ===== */
+const DELIVERY_TEXT = 'Delivery in 30 mins';
+const CITY_TEXT = 'Gadhinglaj, Maharashtra';
+
+/* ===== icons ===== */
+const IC = {
+  menu:'<path d="M3 12h18M3 6h18M3 18h18"/>', search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  orders:'<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
+  cart:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  back:'<path d="m15 18-6-6 6-6"/>', chev:'<path d="m9 18 6-6-6-6"/>',
+  truck:'<path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+  leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+  store:'<path d="m3 9 1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/>',
+  wallet:'<path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
+  check:'<path d="m5 12 5 5L20 7"/>', pin:'<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+  box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>'
+};
+const ic = (n, c = '') => `<svg class="icon ${c}" viewBox="0 0 24 24">${IC[n] || ''}</svg>`;
+
+/* ===== state ===== */
+const api = makeApi('nr_token');
+let products = [], loaded = false, user = null, orders = [], bought = [];
+let q = '', vf = 0, sort = 'rel', authMode = 'login', authPhone = '', fdone = false, lastOrder = null, sT = null;
+let cart = {}; try { cart = JSON.parse(localStorage.getItem('nr_cart') || '{}'); } catch {}
+const draft = { address: localStorage.getItem('nr_addr') || '', pay: 'COD', note: '' };
+const view = $('#view');
+const P = id => products.find(p => p.id == id);
+const saveCart = () => localStorage.setItem('nr_cart', JSON.stringify(cart));
+const cartLines = () => Object.keys(cart).filter(id => P(id)).map(id => ({ p: P(id), n: cart[id] }));
+const cartTotal = () => cartLines().reduce((s, l) => s + l.p.price * l.n, 0);
+const cartCount = () => Object.values(cart).reduce((s, x) => s + x, 0);
+const routeKey = () => { const r = location.hash.slice(1) || '/'; return r === '/' ? 'home' : /^\/p\//.test(r) ? 'p' : r.slice(1); };
+
+async function loadProducts() {
+  try { products = await api.get('/products'); loaded = true; } catch (e) { if (!loaded) toast(e.message, true); }
+  Object.keys(cart).forEach(id => { if (loaded && !P(id)) delete cart[id]; }); saveCart();
+}
+async function loadOrders() {
+  if (!user) { orders = []; bought = []; return; }
+  try { orders = await api.get('/orders/me'); } catch {}
+  bought = [...new Set(orders.flatMap(o => o.items.map(i => i.product_id)))];
+}
+
+/* ===== product cards ===== */
+const stepCtl = p => {
+  const n = cart[p.id] || 0;
+  if (p.stock_qty <= 0) return '<small>Sold out</small>';
+  return n ? `<div class="step"><button data-act="dec" data-id="${p.id}">−</button><b>${n}</b><button data-act="inc" data-id="${p.id}">+</button></div>`
+           : `<button class="add" data-act="add" data-id="${p.id}">ADD</button>`;
+};
+const card = p => {
+  const out = p.stock_qty <= 0, low = !out && p.stock_qty <= 5;
+  return `<div class="pc${out ? ' oos' : ''}" data-go="#/p/${p.id}"><div class="pim">${imgTag(p)}${low ? `<span class="tag amb">Only ${p.stock_qty} left</span>` : ''}${out ? '<span class="tag gry">Out of stock</span>' : ''}</div>
+    <div class="in"><span class="nm">${esc(p.name)}</span><span class="un">${esc(p.unit)}${p.vendor_name ? ' · ' + esc(p.vendor_name) : ''}</span>
+    <div class="pr"><b>${money(p.price)}</b><div class="ctl" data-cid="${p.id}">${stepCtl(p)}</div></div></div></div>`;
+};
+function filtered() {
+  const s = q.trim().toLowerCase();
+  let l = products.filter(p => (!vf || p.vendor_id == vf) && (!s || (p.name + ' ' + (p.description || '') + ' ' + (p.vendor_name || '')).toLowerCase().includes(s)));
+  if (sort === 'lo') l = [...l].sort((a, b) => a.price - b.price);
+  else if (sort === 'hi') l = [...l].sort((a, b) => b.price - a.price);
+  else if (sort === 'az') l = [...l].sort((a, b) => a.name.localeCompare(b.name));
+  return l;
+}
+const gridHtml = () => { const l = filtered(); return l.length ? l.map(card).join('') :
+  `<div class="card empty" style="grid-column:1/-1">${ic('search')}<p>No products found${q ? ' for “' + esc(q) + '”' : ''}.</p><button class="btn" data-act="clear">Clear filters</button></div>`; };
+const ttl = () => (q.trim() ? `Results for “${esc(q.trim())}”` : 'All products') + ` <small style="font-weight:600">(${filtered().length})</small>`;
+function stores() {
+  const m = new Map();
+  products.forEach(p => { if (p.vendor_id) { const e = m.get(p.vendor_id) || { id: p.vendor_id, name: p.vendor_name || 'Store' }; m.set(p.vendor_id, e); } });
+  return [...m.values()];
+}
+const chipsHtml = () => `<button class="chip${!vf ? ' on' : ''}" data-act="store" data-id="0">All</button>` +
+  stores().map(s => `<button class="chip${vf == s.id ? ' on' : ''}" data-act="store" data-id="${s.id}">${esc(s.name)}</button>`).join('');
+function refreshGrid() {
+  if (!$('#grid')) return;
+  $('#grid').innerHTML = gridHtml(); $('#ttl').innerHTML = ttl();
+  if ($('#chips')) $('#chips').innerHTML = chipsHtml();
+}
+
+/* ===== auth form ===== */
+const authForm = () => `<div class="m2"><button class="${authMode === 'login' ? 'on' : ''}" data-act="mode" data-m="login">Login</button><button class="${authMode === 'register' ? 'on' : ''}" data-act="mode" data-m="register">Register</button></div>
+  <label>Mobile number</label><input id="ap" inputmode="numeric" maxlength="10" placeholder="10-digit number" value="${esc(authPhone)}">
+  ${authMode === 'register' ? '<label>Your name</label><input id="an" placeholder="Full name">' : ''}
+  <label>Password</label><input id="aw" type="password" placeholder="At least 6 characters">
+  <button class="btn lg block" style="margin-top:18px" data-act="auth">${authMode === 'login' ? 'Login' : 'Create account'}</button>`;
+
+/* ===== views ===== */
+const slides = [
+  ['banner1', 'photo-1542838132-92c53300491e', 'Fresh groceries,<br>delivered fast', 'Farm-fresh vegetables and daily essentials.'],
+  ['banner2', 'photo-1578916171728-46686eac8d58', 'Premium quality<br>Atta &amp; Dals', 'Stock up your kitchen with the best brands.'],
+  ['banner3', 'photo-1604719312566-8912e9227c6a', 'Local favourites<br>at your doorstep', 'Support local vendors with every order.'],
+];
+function homeView() {
+  const again = bought.map(P).filter(p => p && p.stock_qty > 0).slice(0, 10);
+  const st = stores();
+  return `<div class="slider">${slides.map((s, i) => `<div class="slide${i ? '' : ' active'}"><img src="/images/${s[0]}.jpg" alt="" onerror="this.onerror=null;this.src='https://images.unsplash.com/${s[1]}?auto=format&fit=crop&q=80&w=1200&h=500'">
+      <div class="sc"><h2>${s[2]}</h2><p>${s[3]}</p><button class="cta" data-act="shop">Shop now</button></div></div>`).join('')}
+      <div class="dots">${slides.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>
+    <div class="perks">
+      <div class="perk p1"><span class="ico">${ic('truck')}</span><div><b>Free delivery</b><small>No charges on any order</small></div></div>
+      <div class="perk p2"><span class="ico">${ic('leaf')}</span><div><b>Fresh stock</b><small>Updated live by vendors</small></div></div>
+      <div class="perk p3"><span class="ico">${ic('store')}</span><div><b>Local vendors</b><small>Support shops near you</small></div></div>
+      <div class="perk p4"><span class="ico">${ic('wallet')}</span><div><b>Pay on delivery</b><small>Cash or UPI at your door</small></div></div>
+    </div>
+    ${again.length ? `<div class="sh"><h3>Order again</h3></div><div class="hrow">${again.map(card).join('')}</div>` : ''}
+    ${st.length > 1 ? `<div class="sh"><h3>Shop by store</h3></div><div class="chips" id="chips">${chipsHtml()}</div>` : ''}
+    <div class="sh"><h3 id="ttl">${ttl()}</h3><select class="sort" id="sort"><option value="rel">Relevance</option><option value="lo"${sort === 'lo' ? ' selected' : ''}>Price: low to high</option><option value="hi"${sort === 'hi' ? ' selected' : ''}>Price: high to low</option><option value="az"${sort === 'az' ? ' selected' : ''}>Name: A–Z</option></select></div>
+    <div class="grid" id="grid">${gridHtml()}</div>`;
+}
+const skeleton = () => `<div class="sk" style="height:180px;margin-bottom:16px"></div><div class="grid">${'<div class="sk" style="height:250px"></div>'.repeat(8)}</div>`;
+
+const actHtml = p => {
+  const n = cart[p.id] || 0;
+  if (p.stock_qty <= 0) return '<button class="btn lg block" disabled>Out of stock</button>';
+  return n ? `<div class="step lg"><button data-act="dec" data-id="${p.id}">−</button><b>${n}</b><button data-act="inc" data-id="${p.id}">+</button></div><button class="btn lg sp" data-go="#/cart">View Cart · ${money(cartTotal())}</button>`
+           : `<button class="btn lg block" data-act="add" data-id="${p.id}">${ic('cart')} Add to Cart</button>`;
+};
+function productView(id) {
+  const p = P(id);
+  if (!p) return `<div class="card empty">${ic('box')}<h3>Product not found</h3><button class="btn" data-go="#/">Back to shop</button></div>`;
+  const out = p.stock_qty <= 0;
+  let more = products.filter(x => x.id != p.id && x.vendor_id && x.vendor_id == p.vendor_id && x.stock_qty > 0).slice(0, 10), mt = 'More from ' + esc(p.vendor_name || 'this store');
+  if (!more.length) { more = products.filter(x => x.id != p.id && x.stock_qty > 0).slice(0, 10); mt = 'You may also like'; }
+  return `<button class="back" data-go="#/">${ic('back')} Back</button>
+    <div class="pdw"><div class="pdl">${imgTag(p)}</div>
+    <div class="pdp"><div class="price">${money(p.price)} <small>/ ${esc(p.unit)}</small></div><h1>${esc(p.name)}</h1>
+      <div>${out ? '<span class="badge b-off">Out of stock</span>' : p.stock_qty <= 5 ? `<span class="badge b-pending">Only ${p.stock_qty} left</span>` : '<span class="badge b-ok">In stock</span>'}
+      ${p.vendor_name ? `<span class="badge" style="background:#eef0ec;color:#555;margin-left:6px">Sold by ${esc(p.vendor_name)}</span>` : ''}</div>
+      <div class="pact" id="pact">${actHtml(p)}</div>
+      ${p.description ? `<p style="margin-bottom:14px;color:#46524a;line-height:1.6">${esc(p.description)}</p>` : ''}
+      <div class="card"><ul class="checks"><li>${ic('check')} Free home delivery</li><li>${ic('check')} Cash or UPI on delivery</li><li>${ic('check')} Sold by a trusted local vendor</li></ul></div>
+      ${p.details ? `<div class="card"><h3>Product details</h3><p class="pre">${esc(p.details)}</p></div>` : ''}
+    </div></div>
+    ${more.length ? `<div class="sh"><h3>${mt}</h3></div><div class="hrow">${more.map(card).join('')}</div>` : ''}`;
+}
+
+function cartView() {
+  const lines = cartLines();
+  if (!lines.length) return `<div class="card empty">${ic('cart')}<h3>Your cart is empty</h3><p class="mut">Add some products to get started.</p><button class="btn" data-go="#/">Browse products</button></div>`;
+  const tot = cartTotal();
+  const items = `<button class="back" data-go="#/">${ic('back')} Continue shopping</button><h2>My Cart <small style="font-size:14px;font-weight:600">(${cartCount()} items)</small></h2>
+    <div class="card" style="padding:4px 16px">${lines.map(({ p, n }) => `<div class="crow" data-go="#/p/${p.id}">${imgTag(p)}<div class="ci"><b>${esc(p.name)}</b><small>${money(p.price)} / ${esc(p.unit)}</small><b style="margin-top:2px">${money(p.price * n)}</b></div>
+      <div class="step"><button data-act="dec" data-id="${p.id}">−</button><b>${n}</b><button data-act="inc" data-id="${p.id}">+</button></div></div>`).join('')}</div>`;
+  const bill = `<div class="card bill"><h3>Bill details</h3><p><span>Item total</span><span>${money(tot)}</span></p><p><span>Delivery fee</span><span style="color:var(--primary);font-weight:800">FREE</span></p><p class="tot"><span>To pay</span><span>${money(tot)}</span></p></div>`;
+  if (!user) return `<div class="cgrid"><div>${items}</div><div class="cside">${bill}<div class="card"><h3>Login to proceed</h3><p class="mut" style="margin-bottom:14px">Login or register to place your order. Your cart will be kept.</p>${authForm()}</div></div></div>`;
+  return `<div class="cgrid"><div>${items}
+    <div class="card"><h3>Delivery details</h3><div style="background:var(--bg);padding:12px;border-radius:10px;margin-bottom:6px;display:flex;align-items:center;gap:12px"><span style="color:var(--primary)">${ic('pin')}</span><div><b>${esc(user.name)}</b><div class="mut" style="font-size:12px">${esc(user.phone)}</div></div></div>
+      <label>Delivery address *</label><textarea id="addr" rows="3" placeholder="House no, street, area, landmark, pincode">${esc(draft.address)}</textarea>
+      <label>Order note (optional)</label><input id="note" value="${esc(draft.note)}" placeholder="e.g. call before arriving"></div>
+    <div class="card"><h3>Payment method</h3>
+      <label class="radio${draft.pay === 'COD' ? ' on' : ''}"><input type="radio" name="pay" value="COD" ${draft.pay === 'COD' ? 'checked' : ''}><div><b>Cash on delivery</b><small>Pay when your order arrives</small></div></label>
+      <label class="radio${draft.pay === 'UPI' ? ' on' : ''}" style="margin:0"><input type="radio" name="pay" value="UPI" ${draft.pay === 'UPI' ? 'checked' : ''}><div><b>UPI on delivery</b><small>Scan &amp; pay to the delivery person</small></div></label></div></div>
+    <div class="cside">${bill}<div class="paybar"><button class="btn lg block pay" data-act="pay"><span>${money(tot)}<small>TOTAL</small></span><span>Proceed to Pay ${ic('chev')}</span></button></div></div></div>`;
+}
+
+const STEPS = ['pending', 'confirmed', 'packed', 'dispatched', 'delivered'];
+const STEP_TXT = { pending: 'Placed', confirmed: 'Confirmed', packed: 'Packed', dispatched: 'On the way', delivered: 'Delivered' };
+const STATUS_TXT = { pending: 'Order placed', confirmed: 'Confirmed', packed: 'Packed', dispatched: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled' };
+const tracker = s => { if (s === 'cancelled') return ''; const i = STEPS.indexOf(s); return `<div class="trk">${STEPS.map((x, k) => `<div class="st${k <= i ? ' d' : ''}"><i></i>${STEP_TXT[x]}</div>`).join('')}</div>`; };
+function ordersView() {
+  if (!user) return `<h2>My Orders</h2><div class="card" style="max-width:460px"><h3>Login to see your orders</h3>${authForm()}</div>`;
+  const banner = lastOrder ? `<div class="okb">${ic('check')} Order #${lastOrder} placed successfully! We’ll confirm it shortly.</div>` : '';
+  if (!orders.length) return `<h2>My Orders</h2>${banner}<div class="card empty">${ic('orders')}<p class="mut">You have not placed any orders yet.</p><button class="btn" data-go="#/">Start shopping</button></div>`;
+  return `<h2>My Orders</h2>${banner}<div style="max-width:760px">` + orders.map(o => `<div class="card">
+    <div class="row"><b>Order #${o.id}</b><span class="badge b-${o.status}">${STATUS_TXT[o.status] || o.status}</span><span class="sp"></span><small>${dt(o.created_at)}</small></div>
+    ${tracker(o.status)}
+    <ul style="margin:12px 0 12px 20px;line-height:1.7">${o.items.map(i => `<li>${esc(i.product_name)} <span class="mut">× ${i.quantity}</span> — <b>${money(i.line_total)}</b></li>`).join('')}</ul>
+    <div style="background:var(--bg);padding:12px;border-radius:10px;font-size:13px"><p><b>Delivery:</b> ${esc(o.delivery_address || '—')}</p><p><b>Payment:</b> ${o.payment_method === 'UPI' ? 'UPI on delivery' : 'Cash on delivery'}</p></div>
+    <div class="row" style="margin-top:12px"><b style="font-size:16px">Total ${money(o.total_amount)}</b><span class="sp"></span>${['pending', 'confirmed', 'packed'].includes(o.status) ? `<button class="btn sec sm" data-act="cancel" data-id="${o.id}" style="color:var(--danger);border-color:var(--danger)">Cancel order</button>` : ''}</div></div>`).join('') + '</div>';
+}
+function accountView() {
+  if (!user) return `<h2>Account</h2><div class="card" style="max-width:460px"><h3>Login / Register</h3><p class="mut" style="margin-bottom:14px">Track orders and checkout faster.</p>${authForm()}</div>`;
+  return `<h2>Account</h2><div style="max-width:520px"><div class="card"><div class="row" style="gap:16px"><div class="avatar">${esc(user.name.charAt(0).toUpperCase())}</div><div><h3 style="margin:0;font-size:18px">${esc(user.name)}</h3><p class="mut">${esc(user.phone)}</p></div></div></div>
+    <div class="card" style="padding:4px 16px"><div class="mi" data-go="#/orders">${ic('orders')}<span>My Orders</span><span class="sp">${ic('chev')}</span></div><div class="mi" data-go="#/franchise">${ic('users')}<span>Franchise enquiry</span><span class="sp">${ic('chev')}</span></div><div class="mi" data-go="#/about">${ic('info')}<span>About N.R. Mart</span><span class="sp">${ic('chev')}</span></div></div>
+    <button class="btn red block lg" data-act="logout">${ic('logout')} Logout</button></div>`;
+}
+const aboutView = () => `<h2>About N.R. Mart</h2><div style="max-width:700px"><div class="card"><p style="line-height:1.7">N.R. Mart brings your neighbourhood kirana store online. Order groceries and daily needs from trusted local vendors and get them delivered to your door.</p></div>
+  <div class="perks" style="flex-wrap:wrap"><div class="perk p1"><span class="ico">${ic('leaf')}</span><div><b>Fresh stock</b></div></div><div class="perk p2"><span class="ico">${ic('wallet')}</span><div><b>Fair prices</b></div></div><div class="perk p3"><span class="ico">${ic('store')}</span><div><b>Local vendors</b></div></div></div>
+  <button class="btn lg block" style="margin-top:14px" data-go="#/franchise">${ic('users')} Want to open an N.R. Mart franchise?</button></div>`;
+function franchiseView() {
+  if (fdone) return `<div class="card empty">${ic('check')}<h3>Application received</h3><p class="mut">Thank you! We will contact you soon.</p><button class="btn" data-act="fback">Back to home</button></div>`;
+  return `<h2>Franchise enquiry</h2><div class="card" style="max-width:520px"><p class="mut">Fill in your details and our team will call you.</p>
+    <label>Your name *</label><input id="fn" placeholder="Full name"><label>Mobile number *</label><input id="fp" inputmode="numeric" maxlength="10" placeholder="10-digit number">
+    <label>Shop name</label><input id="fs" placeholder="Your current shop name"><label>City</label><input id="fc" placeholder="e.g. Gadhinglaj">
+    <label>Message</label><textarea id="fm" rows="3" placeholder="Tell us about your shop"></textarea>
+    <button class="btn lg block" style="margin-top:16px" data-act="franchise">Submit application</button></div>`;
+}
+
+/* ===== rendering ===== */
+function startSlider() {
+  stopSlider();
+  const sl = [...document.querySelectorAll('.slide')], dots = [...document.querySelectorAll('.dots i')]; if (sl.length < 2) return;
+  let i = 0; sT = setInterval(() => { sl[i].classList.remove('active'); dots[i].classList.remove('on'); i = (i + 1) % sl.length; sl[i].classList.add('active'); dots[i].classList.add('on'); }, 4000);
+}
+const stopSlider = () => { if (sT) { clearInterval(sT); sT = null; } };
+function updateBar() {
+  const n = cartCount(), tot = cartTotal();
+  $('#cartBtn').classList.toggle('has', n > 0);
+  $('#ct').innerHTML = n ? `<span class="two"><b>${n} item${n > 1 ? 's' : ''}</b><small>${money(tot)}</small></span>` : 'Cart';
+  $('#cn').hidden = !n; $('#cn').textContent = n;
+  $('#cbar').hidden = !n || routeKey() === 'cart';
+  $('#cbn').textContent = n + ' item' + (n > 1 ? 's' : ''); $('#cbt').textContent = money(tot);
+}
+function draw() {
+  const k = routeKey(), m = (location.hash.slice(1)).match(/^\/p\/(\d+)$/);
+  if (k !== 'orders') lastOrder = null;
+  document.body.dataset.r = k;
+  view.innerHTML = k === 'cart' ? cartView() : k === 'orders' ? ordersView() : k === 'account' ? accountView() : k === 'about' ? aboutView() : k === 'franchise' ? franchiseView() : m ? productView(m[1]) : homeView();
+  document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === k));
+  k === 'home' ? startSlider() : stopSlider();
+  updateBar();
+}
+// cart change: update only the buttons (keeps scroll position, banner & search intact)
+function refreshCart() {
+  const k = routeKey();
+  if (k === 'home' || k === 'p') {
+    document.querySelectorAll('.ctl[data-cid]').forEach(e => { const p = P(e.dataset.cid); if (p) e.innerHTML = stepCtl(p); });
+    if (k === 'p') { const p = P(location.hash.match(/\/p\/(\d+)/)[1]); if (p && $('#pact')) $('#pact').innerHTML = actHtml(p); }
+    updateBar();
+  } else draw();
+}
+async function route() {
+  if (!loaded) { view.innerHTML = skeleton(); await loadProducts(); }
+  if (routeKey() === 'orders' && user) await loadOrders();
+  draw(); window.scrollTo(0, 0);
+}
+const closeDrawer = () => $('#drawer').classList.remove('open');
+$('#menu').onclick = () => $('#drawer').classList.add('open');
+$('#dbg').onclick = closeDrawer;
+addEventListener('hashchange', route);
+
+/* ===== events ===== */
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'sq') { q = t.value; if (routeKey() !== 'home') location.hash = '#/'; else refreshGrid(); }
+  else if (t.id === 'addr') draft.address = t.value;
+  else if (t.id === 'note') draft.note = t.value;
+  else if (t.id === 'ap') authPhone = t.value;
+});
+document.addEventListener('change', e => {
+  if (e.target.name === 'pay') { draft.pay = e.target.value; draw(); }
+  else if (e.target.id === 'sort') { sort = e.target.value; refreshGrid(); }
+});
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-act],[data-go]'); if (!t) return;
+  if (t.dataset.go) { closeDrawer(); if (location.hash === t.dataset.go || (t.dataset.go === '#/' && !location.hash)) return route(); location.hash = t.dataset.go; return; }
+  const act = t.dataset.act, id = t.dataset.id, p = id && P(id);
+  try {
+    if (act === 'add' || act === 'inc') {
+      if (!p) return;
+      if ((cart[id] || 0) + 1 > p.stock_qty) return toast('Only ' + p.stock_qty + ' ' + p.unit + ' available', true);
+      cart[id] = (cart[id] || 0) + 1; saveCart(); refreshCart();
+    } else if (act === 'dec') {
+      if ((cart[id] || 0) <= 1) delete cart[id]; else cart[id]--;
+      saveCart(); refreshCart();
+    } else if (act === 'shop') { $('#grid') && $('#grid').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else if (act === 'store') { vf = +id; refreshGrid(); }
+    else if (act === 'clear') { q = ''; vf = 0; sort = 'rel'; $('#sq').value = ''; draw(); }
+    else if (act === 'fback') { fdone = false; location.hash = '#/'; }
+    else if (act === 'mode') { authMode = t.dataset.m; draw(); }
+    else if (act === 'auth') {
+      const phone = $('#ap').value.trim(), pw = $('#aw').value, name = $('#an') ? $('#an').value.trim() : '';
+      if (!/^[0-9]{10}$/.test(phone)) return toast('Enter a valid 10-digit mobile number', true);
+      if (authMode === 'register' && !name) return toast('Please enter your name', true);
+      if (pw.length < (authMode === 'register' ? 6 : 1)) return toast('Password must be at least 6 characters', true);
+      t.disabled = true;
+      try {
+        const d = authMode === 'login' ? await api.post('/auth/login', { phone, password: pw }) : await api.post('/auth/register', { phone, name, password: pw });
+        if (d.user.role !== 'customer') { toast(`This is a ${d.user.role} account. Use /${d.user.role === 'owner' ? 'admin' : 'vendor'}.html`, true); t.disabled = false; return; }
+        api.token = d.access_token; user = d.user; authPhone = '';
+        toast('Welcome, ' + user.name + '!');
+        await loadOrders(); draw();   // stays on the same page (cart stays on cart)
+      } catch (er) { toast(er.message, true); t.disabled = false; }
+    } else if (act === 'logout') {
+      if (!confirm('Logout from your account?')) return;
+      api.token = null; user = null; orders = []; bought = []; draw(); toast('Logged out');
+    } else if (act === 'pay') {
+      const addr = draft.address.trim();
+      if (addr.length < 10) return toast('Please enter your full delivery address', true);
+      const items = cartLines().map(l => ({ product_id: l.p.id, quantity: l.n }));
+      t.disabled = true;
+      try {
+        const o = await api.post('/orders', { customer_phone: user.phone, customer_name: user.name, delivery_address: addr, payment_method: draft.pay, order_note: draft.note.trim() || null, items });
+        localStorage.setItem('nr_addr', addr); cart = {}; saveCart(); draft.note = ''; lastOrder = o.id;
+        await loadProducts(); location.hash = '#/orders';
+      } catch (er) {
+        if (er.status === 401) { api.token = null; user = null; }
+        toast(er.message, true); await loadProducts(); draw();
+      }
+    } else if (act === 'cancel') {
+      if (!confirm('Cancel this order?')) return;
+      await api.put(`/orders/${id}/cancel`); toast('Order cancelled');
+      await loadOrders(); await loadProducts(); draw();
+    } else if (act === 'franchise') {
+      const b = { name: $('#fn').value.trim(), phone: $('#fp').value.trim(), shop_name: $('#fs').value.trim() || null, city: $('#fc').value.trim() || null, message: $('#fm').value.trim() || null };
+      if (!b.name) return toast('Please enter your name', true);
+      if (!/^[0-9]{10}$/.test(b.phone)) return toast('Enter a valid 10-digit mobile number', true);
+      t.disabled = true;
+      try { await api.post('/franchise', b); fdone = true; draw(); } catch (er) { toast(er.message, true); t.disabled = false; }
+    }
+  } catch (er) { toast(er.message, true); }
+});
+
+/* ===== PWA ===== */
+let deferred = null;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferred = e;
+  const last = +localStorage.getItem('nr_pwa_no') || 0;
+  if (!standalone && Date.now() - last > 3 * 864e5) setTimeout(() => $('#install').classList.add('show'), 1500);
+});
+$('#inYes').onclick = async () => { $('#install').classList.remove('show'); if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; } };
+$('#inNo').onclick = () => { localStorage.setItem('nr_pwa_no', Date.now()); $('#install').classList.remove('show'); };
+addEventListener('appinstalled', () => $('#install').classList.remove('show'));
+
+/* ===== boot ===== */
+document.querySelectorAll('i[data-ic]').forEach(e => e.outerHTML = ic(e.dataset.ic));
+$('#dt').textContent = DELIVERY_TEXT; $('#dc').textContent = CITY_TEXT;
+(async () => {
+  if (api.token) { try { user = (await api.get('/auth/me')).user; if (user && user.role !== 'customer') user = null; } catch {} if (!user) api.token = null; }
+  await route();
+  if (user) loadOrders().then(() => { if (routeKey() === 'home') draw(); });
+})();
+</script>
 </body>
 </html>
